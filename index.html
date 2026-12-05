@@ -2132,8 +2132,8 @@ renderHub();
 #a5 .ch{background:var(--panel);border-radius:24px;padding:clamp(18px,3vw,32px);margin-bottom:20px;scroll-margin-top:calc(var(--bar) + 12px);line-height:1.6;font-size:17px}
 #a5 .ch h2{font:800 clamp(28px,3.4vw,38px)/1.08 'Baloo 2',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
 #a5 .ch .num{font:800 15px/1 Nunito,sans-serif;color:var(--bg);text-transform:uppercase;letter-spacing:.06em}
-#a5 .ch h3{font:800 22px/1.2 'Baloo 2',sans-serif;margin:26px 0 6px}
-#a5 .ch p{margin:10px 0}
+#a5 .ch h3:not(.emb h3){font:800 22px/1.2 'Baloo 2',sans-serif;margin:26px 0 6px}
+#a5 .ch p:not(.emb p){margin:10px 0}
 #a5 .ch ul.l{margin:8px 0;padding-left:22px}
 #a5 .ch ul.l li{margin:4px 0}
 #a5 .goal{background:var(--tint);border-radius:16px;padding:12px 16px;margin:12px 0}
@@ -2146,10 +2146,10 @@ renderHub();
 #a5 .manip{border:3px dashed var(--bg);border-radius:18px;padding:14px 16px;margin:16px 0;background:#f3f6ff}
 #a5 .manip>b{font:800 20px/1.2 'Baloo 2',sans-serif;display:block;color:var(--bg)}
 #a5 .manip>b::before{content:"🧪 À toi de manipuler : ";color:var(--ink)}
-#a5 .manip ol{margin:6px 0;padding-left:22px}
+#a5 .manip>ol{margin:6px 0;padding-left:22px}
 #a5 .manip .gos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-#a5 .manip button{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--bg);color:#fff;font:800 15px/1.1 Nunito,sans-serif;cursor:pointer}
-#a5 .manip button:hover{filter:brightness(1.1)}
+#a5 .manip>.gos button{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--bg);color:#fff;font:800 15px/1.1 Nunito,sans-serif;cursor:pointer}
+#a5 .manip>.gos button:hover{filter:brightness(1.1)}
 #a5 .know{background:#fff4c2;border-radius:16px;padding:12px 16px;margin:14px 0}
 #a5 .know>b:first-child{display:block;font-weight:800}
 #a5 .why{border-left:5px solid var(--warn);background:#fff6ea;border-radius:0 14px 14px 0;padding:10px 14px;margin:14px 0}
@@ -2182,7 +2182,19 @@ renderHub();
 #a5 .toc{position:relative;top:0;max-height:none}
 #a5 .toc ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#a5 .toc ol{grid-template-columns:minmax(0,1fr)}
-#a5 .ch{font-size:16px}}</style>
+#a5 .ch{font-size:16px}}
+#a5 .manip>.gos button.on{background:var(--ok)}
+#a5 .emb{scroll-margin-top:calc(var(--bar) + 8px);margin:14px -6px 0;border-radius:18px;background:var(--bg);font-size:16px;line-height:1.5;overflow:clip;position:relative;box-shadow:0 8px 24px rgba(10,20,60,.25)}
+#a5 .embbar .t{flex:1 1 auto}
+#a5 .embbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px 4px;color:#fff;font:800 17px/1.2 'Baloo 2',sans-serif}
+#a5 .embbar span:not(.t){display:flex;gap:6px;flex-wrap:wrap}
+#a5 .embbar button{border:0;border-radius:10px;min-height:38px;padding:0 12px;background:rgba(255,255,255,.16);color:#fff;font:800 14px/1 Nunito,sans-serif;cursor:pointer}
+#a5 .embbar button:hover{background:rgba(255,255,255,.28)}
+#a5 .emb>[data-atelier]>header{display:none}
+#a5 .emb main.wrap{padding-left:10px;padding-right:10px;padding-top:6px;padding-bottom:12px}
+#a5 .emb .stage{position:relative;top:0;height:min(480px,62svh);min-height:300px;margin-inline:0;border-radius:16px;z-index:1}
+#a5 .emb.narrow main.wrap,#a5 .emb.narrow .two{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){#a5 .emb{margin-inline:calc(-1*clamp(18px,3vw,32px) - 19px);border-radius:0}}</style>
 
 <header><div class="wrap">
   <h1>Le cours : des atomes aux cristaux</h1>
@@ -2592,7 +2604,27 @@ chain(){let s="";const st=[["Atome",(x,y)=>shellAtom(x,y,8,8,[2,6],[16,28])],["M
 root.querySelectorAll("svg[data-f]").forEach(sv=>{const f=F[sv.dataset.f];if(f)try{sv.innerHTML=f()}catch(e){console.error(sv.dataset.f,e)}});
 root.querySelectorAll(".tbl").forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))});
 // ---------- manip buttons ----------
-root.addEventListener("click",ev=>{const b=ev.target.closest("[data-go]");if(!b)return;let d;try{d=JSON.parse(b.dataset.go)}catch(_){return}if(window.chemGo)window.chemGo(d)});
+const EMB={atomes:["a1","Lego d'atomes"],molecules:["a2","Constructeur de molécules"],formes:["a3","Formes et cristaux"],jeux:["a4","Jeux"]};
+let emb=null;
+function unembed(){if(!emb)return;const e=emb;emb=null;e.ph.replaceWith(e.sec);e.sec.hidden=location.hash.slice(1)!=e.v;e.box.remove();e.btn.classList.remove("on")}
+function fit(){if(emb)emb.box.classList.toggle("narrow",emb.box.clientWidth<900)}
+window.addEventListener("resize",fit);
+window.addEventListener("hashchange",()=>{if(emb&&location.hash!="#cours")unembed()});
+const fire=d=>window.dispatchEvent(new CustomEvent("chem-goto",{detail:d}));
+function embed(btn,d){const m=EMB[d.v];if(!m){window.chemGo&&window.chemGo(d);return}
+  const man=btn.closest(".manip");
+  if(!(emb&&emb.man===man&&emb.v===d.v)){const had=!!emb;unembed();
+    const sec=document.getElementById(m[0]);if(!sec){window.chemGo&&window.chemGo(d);return}
+    const box=document.createElement("div");box.className="emb";
+    box.innerHTML=`<div class="embbar"><b class="t">${m[1]}</b><span><button type="button" data-big>Ouvrir en grand ↗</button><button type="button" data-close>Fermer ✕</button></span></div>`;
+    man.appendChild(box);const ph=document.createComment("emb");sec.replaceWith(ph);box.appendChild(sec);sec.hidden=false;
+    emb={sec,ph,box,man,v:d.v,btn,d};fit();
+    box.querySelector("[data-close]").onclick=()=>{unembed();man.scrollIntoView({block:"nearest",behavior:"smooth"})};
+    box.querySelector("[data-big]").onclick=()=>{const dd=emb.d;unembed();window.chemGo&&window.chemGo(dd)};
+    setTimeout(()=>{fire(d);box.scrollIntoView({block:"start",behavior:had?"instant":"smooth"})},80)}
+  else{fire(d);emb.box.scrollIntoView({block:"start",behavior:"smooth"})}
+  emb.btn.classList.remove("on");emb.btn=btn;emb.d=d;btn.classList.add("on")}
+root.addEventListener("click",ev=>{const b=ev.target.closest(".manip>.gos [data-go]");if(!b)return;let d;try{d=JSON.parse(b.dataset.go)}catch(_){return}embed(b,d)});
 // ---------- toc & progress ----------
 let done={};try{done=JSON.parse(localStorage.getItem("cours-chimie")||"{}")}catch(_){}
 const secs=[...root.querySelectorAll("section.ch")];
