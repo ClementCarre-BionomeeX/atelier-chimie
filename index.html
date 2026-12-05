@@ -2171,6 +2171,12 @@ renderHub();
 #a5 .tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 #a5 .tbl th,#a5 .tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 #a5 .tbl th{background:var(--tint)}
+@media(max-width:700px){#a5 .tbl,#a5 .tbl tbody,#a5 .tbl tr,#a5 .tbl td{display:block;width:100%}
+#a5 .tbl tr:first-child{display:none}
+#a5 .tbl tr{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:6px 12px;background:var(--tint)}
+#a5 .tbl td{border:0;padding:3px 0}
+#a5 .tbl td:first-child{font-size:1.1em;font-weight:800}
+#a5 .tbl td[data-l]:not(:first-child)::before{content:attr(data-l)" : ";font-weight:700;color:#5a6690}}
 #a5 .big{font:800 22px/1.3 'Baloo 2',sans-serif;text-align:center;margin:14px 0}
 @media(max-width:900px){#a5 .lay{grid-template-columns:minmax(0,1fr)}
 #a5 .toc{position:relative;top:0;max-height:none}
@@ -2584,6 +2590,7 @@ chain(){let s="";const st=[["Atome",(x,y)=>shellAtom(x,y,8,8,[2,6],[16,28])],["M
   st.forEach(([t,f],i)=>{const x=72+i*144;s+=f(x,105)+T(x,195,t,{s:17,f:"Baloo 2"});if(i<4)s+=AR(x+50,105,x+92,105)});
   return s+T(360,232,"électrons → liaisons → répulsion des nuages → rangement → forme qu'on voit",{c:"#cfd7ff",s:13,w:700})}};
 root.querySelectorAll("svg[data-f]").forEach(sv=>{const f=F[sv.dataset.f];if(f)try{sv.innerHTML=f()}catch(e){console.error(sv.dataset.f,e)}});
+root.querySelectorAll(".tbl").forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||""))});
 // ---------- manip buttons ----------
 root.addEventListener("click",ev=>{const b=ev.target.closest("[data-go]");if(!b)return;let d;try{d=JSON.parse(b.dataset.go)}catch(_){return}if(window.chemGo)window.chemGo(d)});
 // ---------- toc & progress ----------
