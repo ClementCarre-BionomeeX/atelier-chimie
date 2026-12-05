@@ -89,7 +89,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-s
 
 <nav class="bar"><div class="wrap">
   <button class="logo" id="goHome" aria-label="Accueil"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="4.5" fill="#ff4b3e"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#ffd23f" stroke-width="2"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#aab5d6" stroke-width="2" transform="rotate(60 15 15)"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#aab5d6" stroke-width="2" transform="rotate(-60 15 15)"/></svg><span>Atelier de chimie</span></button>
-  <div class="nav" id="nav"><a href="#atomes" data-r="atomes">Atomes</a><a href="#molecules" data-r="molecules">Molécules</a><a href="#formes" data-r="formes">Formes</a><a href="#jeux" data-r="jeux">Jeux</a></div>
+  <div class="nav" id="nav"><a href="#atomes" data-r="atomes">Atomes</a><a href="#molecules" data-r="molecules">Molécules</a><a href="#formes" data-r="formes">Formes</a><a href="#jeux" data-r="jeux">Jeux</a><a href="#cours" data-r="cours">Cours</a></div>
   <button class="icn" id="bGloss" title="Les mots de la chimie">Aa<span class="t"> Mots</span></button>
   <button class="icn" id="bHelp" title="Revoir le tutoriel">?<span class="t"> Aide</span></button>
 </div></nav>
@@ -108,6 +108,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-s
       <div class="tx"><span class="tag">Pour finir</span><h2>Formes et cristaux</h2><p>Fais tourner les molécules en 3D, tords-les, puis zoome des atomes jusqu'au grain de sel et au flocon de neige. Calcule la forme et le cristal de ta propre molécule, et découvre pourquoi le verre n'est pas un cristal.</p><span class="go">Ouvrir l'atelier →</span></div></a>
     <a class="box" href="#jeux"><div class="art"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><circle cx="105" cy="100" r="44" fill="#46559a"/><g><circle cx="92" cy="88" r="12" fill="#ff4b3e"/><circle cx="116" cy="86" r="12" fill="#aab5d6"/><circle cx="104" cy="108" r="12" fill="#ff4b3e"/><circle cx="124" cy="108" r="12" fill="#aab5d6"/><circle cx="84" cy="110" r="12" fill="#aab5d6"/></g><path d="M160 100h34" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><path d="M186 86l16 14-16 14" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><circle cx="248" cy="100" r="38" fill="#ffd23f"/><text x="248" y="114" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="38" fill="#8a6200">Au</text></svg></div>
       <div class="tx"><span class="tag">Pour jouer</span><h2>Jeux</h2><p>Change le plomb en or, allume le Soleil, fais des expériences avec des fioles et devine les éléments mystères.</p><span class="go">Jouer →</span></div></a>
+    <a class="box" href="#cours"><div class="art"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect x="95" y="40" width="130" height="120" rx="10" fill="#f4f7ff"/><rect x="95" y="40" width="22" height="120" rx="6" fill="#ffd23f"/><g stroke="#9fb0ee" stroke-width="5" stroke-linecap="round"><line x1="132" y1="68" x2="205" y2="68"/><line x1="132" y1="88" x2="205" y2="88"/><line x1="132" y1="108" x2="190" y2="108"/></g><circle cx="168" cy="136" r="12" fill="#ff4b3e"/><circle cx="148" cy="146" r="7" fill="#f4f6fb" stroke="#9fb0ee"/><circle cx="188" cy="146" r="7" fill="#f4f6fb" stroke="#9fb0ee"/></svg></div>
+      <div class="tx"><span class="tag">Pour comprendre</span><h2>Le cours</h2><p>13 chapitres, des atomes aux cristaux, pour partir de zéro. Avec des dessins, des questions et des manipulations qui ouvrent les ateliers au bon endroit.</p><span class="go">Lire le cours →</span></div></a>
   </div>
   <section class="path"><div class="wrap">
     <h2>Le chemin de la chimie</h2>
@@ -400,6 +402,7 @@ function set(ns,src){
   if(src!="decay")chain=0;
   render();check(src);
 }
+window.addEventListener("chem-goto",ev=>{const d=ev.detail||{};if(d.v!="atomes")return;set({p:d.p|0,n:d.n|0,e:d.e|0},"build")});
 function step(k,d){
   const s={...S};
   if(k=="p")s.p=Math.max(0,Math.min(118,s.p+d));
@@ -934,6 +937,10 @@ $("mols").addEventListener("click",ev=>{const b=ev.target.closest(".go3");if(!b)
   const idx=new Map(m.comp.map((a,i)=>[a.id,i]));const bd=bonds.filter(x=>idx.has(x.a)).map(x=>[idx.get(x.a),idx.get(x.b),x.o]);
   const d={els:m.comp.map(a=>a.el),bonds:bd,name:m.lib?m.lib.n:"ta molécule inventée",id:m.lib?m.lib.id:null,fm:m.fm};
   window.__chemMol=d;location.hash="formes";setTimeout(()=>window.dispatchEvent(new CustomEvent("chem-molecule",{detail:d})),120)});
+window.addEventListener("chem-goto",ev=>{const d=ev.detail||{};if(d.v!="molecules")return;if(mode=="erase")setMode("link");snap();atoms=[];bonds=[];sel=null;
+  if(d.lib){const l=LIBS.find(x=>x.id==d.lib);if(l){place(l.g,W/2,H/2);layoutAll();toast(l.n+" : "+l.f,"info")}}
+  if(d.tray){d.tray.forEach((el,i)=>{const a={id:uid++,el,x:W*(i+1)/(d.tray.length+1),y:H/2+(i%2?40:-40),vx:0,vy:0};atoms.push(a)});toast(d.msg||"Les atomes sont sur la table : à toi de les relier !","info")}
+  changed();wake()});
 window.addEventListener("chem-add-atom",ev=>{const el=ev.detail;if(!EL[el])return;if(mode=="erase")setMode("link");addAtom(el);wake();toast(`${NAME({el})} arrive de l'atelier des atomes ! Attache-le à d'autres atomes.`,"info")});
 function place(g,cx,cy){
   const keepA=atoms,keepB=bonds;let best=null;
@@ -1722,6 +1729,10 @@ function updGlass(){const net=glassNet(gMode=="fondu"?1:gv/100);
   $("iLead").textContent=gMode=="fondu"?"Vers 1 700 °C, le sable fond. Les liaisons se cassent et se refont sans arrêt : les atomes bougent en désordre. C'est un liquide, épais comme du miel.":gMode=="cristal"?"Refroidie très lentement, la silice a le temps de se ranger. Chaque silicium (beige) tient ses oxygènes (rouges), et tous les anneaux ont 6 côtés (en bleu) : le même motif se répète partout. C'est un cristal : le quartz.":"Refroidie trop vite, la silice n'a pas le temps de se ranger. Chaque silicium tient toujours ses oxygènes, mais les anneaux ont 5, 6 ou 7 côtés, en désordre : le désordre du liquide est figé. C'est un verre, un solide sans cristal !";
   const c=net.cnt,ringTxt=gMode=="fondu"?"Dans le liquide, les liaisons se cassent et se refont sans arrêt : pas d'anneaux qui durent.":Object.keys(c).sort().map(k=>`${k} côtés : ${c[k]}`).join(", ")+". Couleurs : orange 5 côtés, bleu 6 côtés, vert 7 côtés.";
   $("iFacts").innerHTML=dl([["Anneaux",ringTxt],["Cristal ou verre ?","Dans un cristal, le même motif se répète partout. Dans un verre, chaque atome a les mêmes proches voisins, mais un peu plus loin, aucun motif ne se répète."],["Fondre","Un cristal fond d'un coup, à une température précise (la glace à 0 °C). Un verre ramollit petit à petit quand on le chauffe : c'est ce qui permet au souffleur de verre de lui donner forme."],["Dans la nature","L'obsidienne, une pierre noire et brillante des volcans, est un verre naturel : de la lave refroidie très vite."],["À la cuisine",CRY.find(x=>x.id=="verre").fact]])}
+window.addEventListener("chem-goto",ev=>{const d=ev.detail||{};if(d.v!="formes")return;tab=d.tab||"geo";if(d.id)cur[tab]=d.id;setAnim(false);life=!!d.life;crT=d.crT??0;
+  if(tab=="cri"&&cur.cri=="verre"){gMode=d.g||"cristal";gv=gMode=="cristal"?0:100}if(tab=="conf"&&d.val!=null)val[cur.conf]=d.val;if(tab=="conf"){yaw=.5;pitch=-.3}
+  if(tab=="mine"&&d.lib){const l=(window.__chemLib||[]).find(x=>x.id==d.lib);if(l)setMine(libMol(l),"catalogue");cur.mine=d.id2||"forme"}
+  rebuild(true);if(life){resetView();build();updCri()}});
 window.addEventListener("chem-molecule",ev=>{setMine(ev.detail,"atelier");tab="mine";cur.mine="forme";setAnim(false);life=false;setSpin(true);rebuild(true)});
 {const l=(window.__chemLib||[]).find(x=>x.id=="h2o");setMine(l?libMol(l):{els:["O","H","H"],bonds:[[0,1,1],[0,2,1]],name:"eau",id:"h2o",fm:"H₂O"},"exemple");mfi=M.frames.length-1}
 build();renderSide();requestAnimationFrame(loop);
@@ -1896,6 +1907,7 @@ function open(g){game=g;$("hub").hidden=g!="hub";$("gAlch").hidden=g!="alch";$("
   window.scrollTo(0,0)}
 $("bHub").onclick=()=>open("hub");
 window.__jeuxOpen=open;
+window.addEventListener("chem-goto",ev=>{const d=ev.detail||{};if(d.v!="jeux")return;if(d.game=="alch"&&d.m!=null){mi=d.m;resetMis()}open(d.game||"hub")});
 
 // ================= alchemist =================
 const nm=(Z,N)=>Z<1?"rien":`${NK.NOM[Z-1]} ${Z+N}`;
@@ -2102,6 +2114,491 @@ $("qMore").onclick=()=>{if(Q.shown<Q.cl.length){Q.shown++;renderQ()}};$("qNext")
 renderHub();
 }
 </script></div>
+<div id="a5" data-atelier hidden><style>#a5 header .wrap{padding-block:22px 16px;color:#fff}
+#a5 h1{font:800 clamp(34px,4.6vw,50px)/1.05 'Baloo 2',sans-serif;letter-spacing:-.02em;margin:0}
+#a5 header p{margin:6px 0 0;color:#dbe4ff;max-width:70ch}
+#a5 .lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
+#a5 .toc{position:sticky;top:calc(var(--bar) + 12px);background:var(--panel);border-radius:20px;padding:14px;max-height:calc(100svh - var(--bar) - 24px);overflow:auto}
+#a5 .toc b{font:800 18px/1.2 'Baloo 2',sans-serif;display:block;margin:0 0 8px}
+#a5 .toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#a5 .toc a{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;align-items:center;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;padding:6px 6px;border-radius:10px;line-height:1.2}
+#a5 .toc a:hover{background:var(--tint)}
+#a5 .toc a.on{background:var(--tint);color:var(--bg)}
+#a5 .toc .n{width:24px;height:24px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-size:13px;font-weight:800}
+#a5 .toc a.done .n{background:var(--ok);color:#fff}
+#a5 .prog{height:8px;border-radius:8px;background:var(--tint);margin:10px 0 2px;overflow:hidden}
+#a5 .prog i{display:block;height:100%;background:var(--ok);border-radius:8px}
+#a5 .toc small{color:var(--soft)}
+#a5 .ch{background:var(--panel);border-radius:24px;padding:clamp(18px,3vw,32px);margin-bottom:20px;scroll-margin-top:calc(var(--bar) + 12px);line-height:1.6;font-size:17px}
+#a5 .ch h2{font:800 clamp(28px,3.4vw,38px)/1.08 'Baloo 2',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+#a5 .ch .num{font:800 15px/1 Nunito,sans-serif;color:var(--bg);text-transform:uppercase;letter-spacing:.06em}
+#a5 .ch h3{font:800 22px/1.2 'Baloo 2',sans-serif;margin:26px 0 6px}
+#a5 .ch p{margin:10px 0}
+#a5 .ch ul.l{margin:8px 0;padding-left:22px}
+#a5 .ch ul.l li{margin:4px 0}
+#a5 .goal{background:var(--tint);border-radius:16px;padding:12px 16px;margin:12px 0}
+#a5 .goal b{display:block;font-weight:800;color:var(--bg)}
+#a5 .goal ul{margin:4px 0 0;padding-left:20px}
+#a5 figure{margin:16px 0;background:var(--deep);border-radius:18px;padding:14px;color:#fff}
+#a5 figure svg{display:block;width:100%;height:auto;max-height:420px}
+#a5 figcaption{color:#cfd7ff;font-size:15px;margin-top:8px;line-height:1.45}
+#a5 figcaption b{color:#ffd23f}
+#a5 .manip{border:3px dashed var(--bg);border-radius:18px;padding:14px 16px;margin:16px 0;background:#f3f6ff}
+#a5 .manip>b{font:800 20px/1.2 'Baloo 2',sans-serif;display:block;color:var(--bg)}
+#a5 .manip>b::before{content:"🧪 À toi de manipuler : ";color:var(--ink)}
+#a5 .manip ol{margin:6px 0;padding-left:22px}
+#a5 .manip .gos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#a5 .manip button{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--bg);color:#fff;font:800 15px/1.1 Nunito,sans-serif;cursor:pointer}
+#a5 .manip button:hover{filter:brightness(1.1)}
+#a5 .know{background:#fff4c2;border-radius:16px;padding:12px 16px;margin:14px 0}
+#a5 .know>b:first-child{display:block;font-weight:800}
+#a5 .why{border-left:5px solid var(--warn);background:#fff6ea;border-radius:0 14px 14px 0;padding:10px 14px;margin:14px 0}
+#a5 .why>b:first-child{display:block;font-weight:800;color:#a35a00}
+#a5 .quiz{margin:18px 0 6px}
+#a5 .quiz>b{font:800 20px/1.2 'Baloo 2',sans-serif;display:block}
+#a5 .quiz details{background:var(--tint);border-radius:14px;padding:10px 14px;margin:8px 0}
+#a5 .quiz summary{cursor:pointer;font-weight:800;list-style:none}
+#a5 .quiz summary::before{content:"❓ "}
+#a5 .quiz details[open] summary::before{content:"✅ "}
+#a5 .quiz details p{margin:8px 0 0}
+#a5 .recap{background:#e3f7ec;border-radius:16px;padding:12px 16px;margin:18px 0 6px}
+#a5 .recap b{display:block;font:800 19px/1.2 'Baloo 2',sans-serif;color:#0b7a48}
+#a5 .recap ul{margin:6px 0 0;padding-left:20px}
+#a5 .endrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#a5 .endrow label{display:flex;gap:8px;align-items:center;font-weight:800;cursor:pointer}
+#a5 .endrow input{width:22px;height:22px;accent-color:var(--ok)}
+#a5 .endrow a{font-weight:800;color:var(--bg);text-decoration:none;background:var(--tint);border-radius:12px;padding:10px 14px}
+#a5 .tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+#a5 .tbl th,#a5 .tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+#a5 .tbl th{background:var(--tint)}
+#a5 .big{font:800 22px/1.3 'Baloo 2',sans-serif;text-align:center;margin:14px 0}
+@media(max-width:900px){#a5 .lay{grid-template-columns:minmax(0,1fr)}
+#a5 .toc{position:relative;top:0;max-height:none}
+#a5 .toc ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#a5 .toc ol{grid-template-columns:minmax(0,1fr)}
+#a5 .ch{font-size:16px}}</style>
+
+<header><div class="wrap">
+  <h1>Le cours : des atomes aux cristaux</h1>
+  <p>Un vrai cours, pas à pas, pour quelqu'un qui part de zéro. Chaque chapitre s'appuie sur le précédent. Lis dans l'ordre, fais les manipulations (les boutons bleus ouvrent l'atelier au bon endroit, puis reviens ici avec le bouton « Cours » en haut), et vérifie-toi avec les petites questions. Les mots soulignés en pointillés s'expliquent quand tu les touches.</p>
+</div></header>
+
+<div class="wrap lay">
+<nav class="toc" id="a5-toc" aria-label="Sommaire"></nav>
+<div id="a5-chs">
+
+<!-- ============ 1 ============ -->
+<section class="ch" id="a5-c1" data-t="Tout est fait d'atomes">
+<span class="num">Chapitre 1</span><h2>Tout est fait d'atomes</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>que toute la matière est faite de minuscules briques ;</li><li>à quel point elles sont petites ;</li><li>pourquoi on ne les voit pas, et comment on sait qu'elles existent.</li></ul></div>
+<p>Regarde autour de toi : la table, l'eau du verre, l'air que tu respires, ta propre main. Tout ça a l'air « plein » et continu, comme de la pâte à modeler. Pourtant, si tu pouvais zoomer encore et encore, tu finirais par voir que tout est fait de petits grains, empilés ou mélangés : les <b>atomes</b>.</p>
+<p>Le mot vient du grec <i>atomos</i>, qui veut dire « qu'on ne peut pas couper ». Il y a 2 400 ans, le philosophe grec Démocrite se demandait : si je coupe une pierre en deux, puis encore en deux, et encore… est-ce que je peux continuer pour toujours ? Il pensait que non : à un moment, on tombe sur un grain qu'on ne peut plus couper. Il avait raison, mais il a fallu attendre les années 1900 pour le prouver.</p>
+<h3>Petit, c'est combien ?</h3>
+<p>Un atome est si petit que les mots habituels ne suffisent plus. On utilise une unité spéciale, le <b>nanomètre</b> : un milliardième de mètre. Pour s'y retrouver, on va descendre une échelle en divisant chaque fois par 10 ou par 100.</p>
+<figure><svg data-f="scale" viewBox="0 0 720 230"></svg><figcaption>Une descente dans l'infiniment petit. <b>Chaque étape est beaucoup plus petite que la précédente.</b> Un cheveu est déjà fin ; une bactérie est cent fois plus petite ; une molécule, mille fois plus petite qu'une bactérie ; un atome, encore dix fois plus petit.</figcaption></figure>
+<div class="know"><b>Pour se faire une idée</b>Il y a plus d'atomes dans une seule goutte d'eau que de gouttes d'eau dans tous les océans de la Terre. Si chaque atome d'une goutte était un grain de sable, il y aurait de quoi recouvrir toute la France d'une couche de sable de plusieurs mètres.</div>
+<h3>Alors comment sait-on qu'ils existent ?</h3>
+<p>Personne ne voit un atome avec ses yeux, ni même avec une loupe ou un microscope ordinaire : la lumière elle-même est « trop grosse » pour les montrer. Mais les scientifiques ont trouvé d'autres moyens :</p>
+<ul class="l"><li>des <b>microscopes spéciaux</b> qui « tâtent » la surface avec une pointe très fine, comme un aveugle qui lit du braille. On obtient de vraies images où chaque atome est une petite bosse ;</li><li>des <b>rayons X</b> envoyés sur un cristal : ils rebondissent sur les atomes et dessinent une figure qui révèle comment les atomes sont rangés ;</li><li>des <b>expériences</b> où tout s'explique parfaitement si la matière est faite de grains, et rien ne s'explique sinon.</li></ul>
+<div class="why"><b>Pourquoi on commence par là ?</b>Tout le reste du cours raconte comment ces briques sont faites, comment elles s'attachent entre elles, et comment, en s'empilant par milliards, elles donnent les objets qu'on voit. Il faut d'abord accepter l'idée de départ : derrière tout ce qui est « plein », il y a des grains.</div>
+<div class="manip"><b>du grain de sel aux atomes</b><ol><li>Le bouton ouvre l'atelier « Formes et cristaux » sur un grain de sel, à notre échelle.</li><li>Fais glisser le curseur « Zoom arrière » vers la gauche, doucement : tu plonges dans le grain de sel.</li><li>Tout à gauche, tu vois les atomes eux-mêmes (les boules violettes et vertes). Regarde la taille réelle écrite en jaune : environ un demi-nanomètre !</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"cri","id":"sel","crT":100}'>Ouvrir le grain de sel</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Que veut dire le mot « atome » ?</summary><p>« Qu'on ne peut pas couper », en grec. C'est l'idée qu'à force de couper la matière, on finit par tomber sur une brique de base.</p></details>
+<details><summary>Pourquoi ne peut-on pas voir un atome au microscope ordinaire ?</summary><p>Parce qu'il est bien plus petit que ce que la lumière peut montrer. Il faut des microscopes spéciaux qui touchent la surface avec une pointe, ou des rayons X.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Toute la matière est faite d'atomes.</li><li>Un atome mesure environ un dixième de nanomètre : un dix-milliardième de mètre.</li><li>Une goutte d'eau en contient des milliers de milliards de milliards.</li></ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="ch" id="a5-c2" data-t="L'intérieur d'un atome">
+<span class="num">Chapitre 2</span><h2>L'intérieur d'un atome</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>que l'atome n'est pas une bille pleine, mais qu'il a des pièces ;</li><li>ce que sont les protons, les neutrons et les électrons ;</li><li>ce qu'est une charge électrique et pourquoi elle compte autant.</li></ul></div>
+<p>On a dit qu'« atome » veut dire « qu'on ne peut pas couper ». Ironie de l'histoire : on a découvert ensuite qu'un atome est fait de pièces encore plus petites ! Le nom est resté quand même. Un atome a deux parties :</p>
+<ul class="l"><li>au centre, un <b>noyau</b>, minuscule et très lourd ;</li><li>autour, des <b>électrons</b>, très légers, qui bougent sans arrêt.</li></ul>
+<figure><svg data-f="anatomy" viewBox="0 0 720 300"></svg><figcaption>Un atome de carbone, dessiné <b>pas du tout à l'échelle</b> : si l'atome était grand comme un stade de foot, le noyau serait une fourmi posée au centre, et les électrons des grains de poussière qui tourbillonnent dans les gradins. Presque tout l'atome est du vide !</figcaption></figure>
+<h3>Les trois pièces</h3>
+<table class="tbl"><tr><th>Pièce</th><th>Où ?</th><th>Charge</th><th>Poids</th><th>Rôle</th></tr>
+<tr><td><b style="color:#d6302a">Proton</b></td><td>dans le noyau</td><td>positive (+)</td><td>lourd</td><td>Son nombre décide de quel élément il s'agit.</td></tr>
+<tr><td><b style="color:#596188">Neutron</b></td><td>dans le noyau</td><td>aucune (neutre)</td><td>lourd, comme le proton</td><td>La « colle » qui aide le noyau à tenir.</td></tr>
+<tr><td><b style="color:#b88f00">Électron</b></td><td>autour du noyau</td><td>négative (−)</td><td>2 000 fois plus léger</td><td>C'est lui qui fait toute la chimie : les attaches entre atomes.</td></tr></table>
+<h3>C'est quoi, une charge électrique ?</h3>
+<p>La <b>charge</b>, c'est une propriété de certaines particules, un peu comme une étiquette « + » ou « − ». Elle obéit à une seule règle, qu'il faut absolument retenir, car tout le cours en dépend :</p>
+<p class="big">Les charges contraires s'attirent.<br>Les charges pareilles se repoussent.</p>
+<figure><svg data-f="charges" viewBox="0 0 720 150"></svg><figcaption>Tu as déjà vu cette force : un ballon frotté sur un pull qui attire les cheveux, ou des aimants qui s'attirent ou se repoussent (pour les aimants, c'est une force cousine). <b>Les électrons (−) sont attirés par le noyau (+) :</b> c'est pour ça qu'ils restent autour de lui au lieu de s'enfuir.</figcaption></figure>
+<p>Un atome normal a <b>autant d'électrons que de protons</b>. Les « + » et les « − » s'annulent : l'atome est <b>neutre</b>, il n'a pas de charge en tout. On verra plus tard ce qui se passe quand un atome perd ou gagne des électrons : il devient un <b>ion</b>.</p>
+<div class="why"><b>Pourquoi le noyau ne s'envole-t-il pas en morceaux ?</b>Bonne question ! Les protons sont tous « + », donc ils devraient se repousser. Il existe une autre force, la force nucléaire, beaucoup plus forte mais qui n'agit que de tout près, qui colle protons et neutrons ensemble. Les neutrons ajoutent de la colle sans ajouter de répulsion. C'est pour ça qu'il faut des neutrons dans presque tous les noyaux. On y revient au chapitre 4.</div>
+<div class="manip"><b>construire ton premier atome</b><ol><li>Le premier bouton te donne un atome d'hydrogène : 1 proton, 1 électron. C'est le plus simple de tous.</li><li>Ajoute 1 proton, 2 neutrons et 1 électron : tu obtiens de l'hélium, le gaz des ballons.</li><li>Le second bouton t'amène au carbone (6 protons, 6 neutrons, 6 électrons). Regarde la fiche d'identité : « Autant d'électrons que de protons : l'atome est neutre ».</li><li>Enlève un électron et relis la fiche : la charge devient +1.</li></ol><div class="gos"><button data-go='{"v":"atomes","p":1,"n":0,"e":1}'>Hydrogène</button><button data-go='{"v":"atomes","p":6,"n":6,"e":6}'>Carbone</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Un atome a 8 protons et 8 électrons. Quelle est sa charge totale ?</summary><p>Zéro : 8 « + » et 8 « − » s'annulent. Il est neutre.</p></details>
+<details><summary>Pourquoi les électrons restent-ils autour du noyau ?</summary><p>Parce qu'ils sont négatifs et que le noyau est positif (grâce aux protons) : les charges contraires s'attirent.</p></details>
+<details><summary>Qu'est-ce qui est le plus lourd : les électrons ou le noyau ?</summary><p>Le noyau, de très loin. Presque toute la masse de l'atome est dans son noyau, alors qu'il est minuscule.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Un atome = un noyau (protons + neutrons) entouré d'électrons.</li><li>Proton : +. Électron : −. Neutron : pas de charge.</li><li>Contraires s'attirent, pareils se repoussent.</li><li>Atome normal : autant d'électrons que de protons, donc neutre.</li></ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="ch" id="a5-c3" data-t="Les éléments et leur tableau">
+<span class="num">Chapitre 3</span><h2>Les éléments et leur tableau</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>ce qui fait qu'un atome est de l'oxygène, du fer ou de l'or ;</li><li>pourquoi il y a 118 sortes d'atomes, pas plus ;</li><li>comment lire le tableau périodique.</li></ul></div>
+<p>Tous les atomes sont faits des trois mêmes pièces. Alors, qu'est-ce qui différencie un atome d'or d'un atome d'oxygène ? <b>Uniquement le nombre de protons.</b> C'est la règle la plus importante de ce chapitre :</p>
+<p class="big">Le nombre de protons = l'identité de l'atome.</p>
+<p>1 proton : c'est forcément de l'hydrogène. 6 protons : du carbone. 8 : de l'oxygène. 79 : de l'or. Chaque sorte d'atome s'appelle un <b>élément</b>, et son nombre de protons est son <b>numéro atomique</b>, noté Z. Si tu ajoutes un proton à un atome de carbone, ce n'est plus du carbone : c'est de l'azote. C'est exactement ce dont rêvaient les alchimistes (changer un métal en or), et c'est possible… mais pas avec de la chimie ordinaire, comme on le verra.</p>
+<figure><svg data-f="first3" viewBox="0 0 720 220"></svg><figcaption>Les trois premiers éléments. <b>On passe de l'un à l'autre en ajoutant un proton</b> (et des neutrons pour la colle, et un électron pour rester neutre).</figcaption></figure>
+<h3>Le tableau périodique</h3>
+<p>Les chimistes rangent les éléments dans un grand tableau, par numéro atomique croissant, en lignes. Mais pas n'importe comment : on passe à la ligne de façon à ce que les éléments d'une même <b>colonne</b> se ressemblent. C'est le Russe Dmitri Mendeleïev qui a eu cette idée en 1869. Il a même laissé des cases vides pour des éléments pas encore découverts, et a prédit leurs propriétés. Quand on les a trouvés, il avait raison !</p>
+<figure><svg data-f="ptable" viewBox="0 0 720 300"></svg><figcaption>Les 4 premières lignes du tableau (il en a 7). Chaque case : le <b>symbole</b> (une ou deux lettres, souvent tirées du nom latin : Na pour natrium, le sodium ; Fe pour ferrum, le fer) et le numéro atomique. Les couleurs regroupent les familles. <b>Pourquoi les éléments d'une colonne se ressemblent-ils ?</b> On le comprendra au chapitre 5 : c'est une histoire d'électrons.</figcaption></figure>
+<ul class="l"><li><b>Colonne de gauche</b> (sauf l'hydrogène) : les métaux alcalins, comme le sodium. Mous, ils réagissent violemment avec l'eau.</li><li><b>Avant-dernière colonne</b> : les halogènes, comme le chlore. Très réactifs eux aussi.</li><li><b>Dernière colonne</b> : les gaz nobles, comme le néon et l'hélium. Ils ne réagissent presque jamais avec rien. On saura bientôt pourquoi.</li><li><b>Au milieu</b> : les métaux de transition, comme le fer, le cuivre, l'or.</li></ul>
+<div class="manip"><b>changer d'élément</b><ol><li>Ouvre l'oxygène. Appuie sur « +1 » des protons : regarde le nom changer (fluor), puis encore (néon).</li><li>Chaque élément nouveau s'allume dans le tableau périodique en bas de l'atelier. Il y en a 118 à trouver.</li><li>Ensuite, entraîne-toi à reconnaître les éléments avec le jeu « Qui suis-je ? ».</li></ol><div class="gos"><button data-go='{"v":"atomes","p":8,"n":8,"e":8}'>L'oxygène</button><button data-go='{"v":"jeux","game":"qui"}'>Jouer à Qui suis-je ?</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Un atome a 6 protons et 8 neutrons. Quel élément est-ce ?</summary><p>Du carbone ! Seul le nombre de protons compte pour l'élément. Les neutrons en plus en font un carbone « spécial » (on verra au chapitre 4 que c'est le carbone 14).</p></details>
+<details><summary>Pourquoi le symbole du sodium est-il Na ?</summary><p>Parce qu'il vient de son nom latin, natrium.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Élément = sorte d'atome, définie par son nombre de protons (Z).</li><li>Le tableau périodique range les éléments par Z croissant.</li><li>Les éléments d'une même colonne se ressemblent.</li></ul></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="ch" id="a5-c4" data-t="Le noyau : isotopes, radioactivité, fusion">
+<span class="num">Chapitre 4</span><h2>Le noyau : isotopes, radioactivité, fusion</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>ce qu'est un isotope ;</li><li>pourquoi certains noyaux se transforment tout seuls (la radioactivité) ;</li><li>comment les étoiles fabriquent les éléments, et pourquoi changer le plomb en or est possible mais inutile.</li></ul></div>
+<p>Ce chapitre parle du noyau. Il est un peu à part : la chimie de tous les jours (cuisine, plantes, corps humain) ne touche jamais au noyau, seulement aux électrons. Mais il répond à des questions passionnantes : d'où viennent les atomes ? Peut-on fabriquer de l'or ?</p>
+<h3>Les isotopes : même élément, poids différent</h3>
+<p>On a vu que le nombre de protons fixe l'élément. Mais le nombre de neutrons, lui, peut changer un peu. Les différentes versions d'un même élément s'appellent des <b>isotopes</b>. On les distingue par leur nombre total de particules dans le noyau (protons + neutrons), qu'on écrit après le nom : carbone 12, carbone 13, carbone 14.</p>
+<figure><svg data-f="isotopes" viewBox="0 0 720 230"></svg><figcaption>Trois isotopes du carbone. Tous ont 6 protons (c'est du carbone), mais 6, 7 ou 8 neutrons. <b>Chimiquement, ils se comportent pareil</b> (mêmes électrons), mais le carbone 14 a un noyau instable.</figcaption></figure>
+<h3>La radioactivité : quand le noyau ne tient pas</h3>
+<p>Pour qu'un noyau tienne, il faut le bon équilibre entre protons et neutrons. Trop peu de neutrons : pas assez de colle, les protons se repoussent. Trop de neutrons : ce n'est pas stable non plus. Un noyau déséquilibré finit par se transformer tout seul pour retrouver l'équilibre : c'est la <b>radioactivité</b>. Il y a trois façons principales :</p>
+<figure><svg data-f="decay" viewBox="0 0 720 260"></svg><figcaption><b>Alpha (α)</b> : le noyau éjecte un petit paquet de 2 protons et 2 neutrons (un noyau d'hélium). Il perd 2 protons : il change d'élément ! <b>Bêta moins (β−)</b> : un neutron se transforme en proton et éjecte un électron. Un proton de plus : l'élément suivant. <b>Bêta plus (β+)</b> : l'inverse, un proton devient neutron.</figcaption></figure>
+<p>Quand ça arrive-t-il ? On ne peut pas le prévoir pour un noyau précis, c'est du hasard. Mais pour un grand nombre de noyaux, on sait qu'au bout d'un certain temps, la moitié se sera transformée : c'est la <b>demi-vie</b>. Celle du carbone 14 est de 5 700 ans. Les archéologues s'en servent pour dater les os et le bois anciens : moins il reste de carbone 14, plus c'est vieux.</p>
+<h3>La fusion : coller des noyaux</h3>
+<p>À l'inverse, on peut <b>coller</b> des petits noyaux pour en faire un gros : c'est la <b>fusion nucléaire</b>. Problème : les noyaux sont positifs et se repoussent. Il faut les lancer l'un contre l'autre à une vitesse folle, ce qui arrive seulement à des millions de degrés, au cœur des étoiles. Au centre du Soleil, des noyaux d'hydrogène fusionnent en hélium et libèrent une énergie énorme : la lumière et la chaleur du Soleil.</p>
+<p>Les grosses étoiles vont plus loin : hélium → carbone → oxygène → … → fer. Quand elles explosent, elles dispersent ces atomes dans l'espace. <b>Le carbone de ton corps et le fer de ton sang ont été fabriqués dans des étoiles</b> avant la naissance de la Terre.</p>
+<div class="why"><b>Et l'or des alchimistes ?</b>Les alchimistes essayaient de changer le plomb en or avec des feux, des acides, des mélanges. Ça ne pouvait pas marcher : tout ça ne touche que les électrons, jamais le noyau. Or l'identité d'un atome est dans son noyau (le nombre de protons). Avec un accélérateur de particules, des physiciens ont réussi à fabriquer quelques atomes d'or en 1980… pour un prix bien supérieur à celui de l'or obtenu !</div>
+<div class="manip"><b>le carbone 14 se désintègre</b><ol><li>Le bouton te donne un carbone 14 (6 protons, 8 neutrons). La pastille dit « Radioactif ».</li><li>Appuie sur « Laisser se désintégrer » : un neutron devient proton. Tu as maintenant 7 protons… de l'azote !</li></ol><div class="gos"><button data-go='{"v":"atomes","p":6,"n":8,"e":6}'>Le carbone 14</button></div></div>
+<div class="manip"><b>jouer à l'alchimiste</b><ol><li>« Allumer le Soleil » : colle des protons jusqu'à obtenir de l'hélium, comme le Soleil.</li><li>« La chaîne de l'uranium » : regarde un uranium se transformer en plomb, en 14 étapes. Parie à chaque fois : α ou β ?</li><li>« Le plomb en or » : réalise le rêve des alchimistes, en dépensant le moins d'énergie possible.</li></ol><div class="gos"><button data-go='{"v":"jeux","game":"alch","m":0}'>Allumer le Soleil</button><button data-go='{"v":"jeux","game":"alch","m":2}'>La chaîne de l'uranium</button><button data-go='{"v":"jeux","game":"alch","m":3}'>Le plomb en or</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Le carbone 12 et le carbone 14 sont-ils le même élément ?</summary><p>Oui : tous les deux ont 6 protons. Ce sont deux isotopes du carbone, avec 6 ou 8 neutrons.</p></details>
+<details><summary>Un noyau fait une désintégration alpha. Que devient son nombre de protons ?</summary><p>Il diminue de 2 : le noyau devient l'élément situé deux cases avant dans le tableau.</p></details>
+<details><summary>Pourquoi la fusion n'arrive-t-elle pas dans ta cuisine ?</summary><p>Parce que les noyaux, tous positifs, se repoussent. Il faut des millions de degrés pour les lancer assez fort l'un contre l'autre.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Isotopes : même nombre de protons, nombre de neutrons différent.</li><li>Radioactivité : un noyau instable se transforme tout seul (α, β).</li><li>Fusion : des petits noyaux collés en un gros, dans les étoiles.</li><li>La chimie ordinaire ne touche jamais au noyau.</li></ul></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="ch" id="a5-c5" data-t="Les électrons en couches">
+<span class="num">Chapitre 5</span><h2>Les électrons rangés en couches</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>comment les électrons sont rangés autour du noyau ;</li><li>ce qu'est une couche pleine, et pourquoi les atomes en veulent une ;</li><li>ce que sont les électrons libres et les ions.</li></ul></div>
+<p>À partir d'ici, on oublie le noyau : toute la chimie se joue avec les électrons. Et surtout, avec la façon dont ils sont rangés.</p>
+<h3>Des étages autour du noyau</h3>
+<p>Les électrons ne se placent pas n'importe comment. Ils occupent des <b>couches</b>, comme les étages d'un immeuble. Chaque couche a un nombre de places limité :</p>
+<ul class="l"><li>la 1<sup>re</sup> couche (la plus proche du noyau) : <b>2 places</b> ;</li><li>la 2<sup>e</sup> couche : <b>8 places</b> ;</li><li>la 3<sup>e</sup> couche : <b>8 places</b> pour les éléments qu'on utilise ici (c'est un peu plus compliqué pour les gros atomes).</li></ul>
+<p>On remplit toujours de l'intérieur vers l'extérieur : la couche du bas d'abord, car les électrons y sont plus près du noyau, donc mieux attirés.</p>
+<figure><svg data-f="shells" viewBox="0 0 720 250"></svg><figcaption>Le remplissage des couches. <b>En jaune : les électrons de la couche extérieure</b>, la dernière couche occupée. Ce sont les seuls qui comptent pour la chimie, car ce sont eux qui « touchent » les autres atomes. Les électrons des couches du dessous sont cachés à l'intérieur.</figcaption></figure>
+<h3>La couche pleine : le rêve de tous les atomes</h3>
+<p>Regarde le néon : sa couche extérieure a 8 électrons, toutes les places sont prises. C'est une <b>couche pleine</b>. Un atome avec une couche pleine est très stable, très « content » : il n'a besoin de rien, il ne réagit avec personne. C'est le cas de tous les <b>gaz nobles</b> de la dernière colonne du tableau. Voilà pourquoi ils ne réagissent presque jamais !</p>
+<p>Tous les autres atomes ont une couche extérieure incomplète. Ils vont chercher à la compléter, pour ressembler à un gaz noble. Comment ? En s'arrangeant avec d'autres atomes : en <b>partageant</b> des électrons, ou en en <b>donnant</b> ou <b>prenant</b>. C'est toute la chimie ! On appelle souvent ça la <b>règle de l'octet</b> (« octet » = 8, comme les 8 places).</p>
+<div class="why"><b>Pourquoi les éléments d'une colonne se ressemblent ?</b>Voilà la réponse promise au chapitre 3 : ils ont le même nombre d'électrons sur leur couche extérieure. Le lithium et le sodium en ont 1, le fluor et le chlore 7, le néon et l'argon 8. Comme c'est la couche extérieure qui fait la chimie, ils réagissent de la même façon.</div>
+<h3>Électrons libres et doublets</h3>
+<p>Sur la couche extérieure, les électrons aiment aller par paires. Regarde l'oxygène : il a 6 électrons extérieurs. Il en range 4 en deux paires, et il en reste 2 tout seuls. Les électrons seuls sont des <b>électrons libres</b> : chacun peut servir à s'attacher à un autre atome. Les paires, elles, sont des <b>doublets non liants</b> : elles sont déjà « casées » et ne s'attachent pas.</p>
+<figure><svg data-f="lewis" viewBox="0 0 720 200"></svg><figcaption>La couche extérieure des atomes de la 2<sup>e</sup> ligne. <b>Point jaune = électron libre (une attache possible). Paire grise = doublet non liant.</b> Le nombre de points jaunes donne le nombre d'attaches : H 1, C 4, N 3, O 2, F 1, Ne 0. C'est exactement ce que montre la boîte d'atomes de l'atelier 2.</figcaption></figure>
+<h3>Les ions : donner ou prendre des électrons</h3>
+<p>Le sodium (Na) a 2 + 8 + <b>1</b> électrons. Son électron extérieur est tout seul, loin du noyau, et mal tenu. Le plus simple pour lui : s'en débarrasser. Il lui reste alors 2 + 8 : sa couche du dessous, pleine, devient sa couche extérieure. Mais maintenant il a 11 protons et seulement 10 électrons : il a une charge +1. Un atome chargé s'appelle un <b>ion</b>, ici l'ion sodium Na⁺.</p>
+<p>Le chlore (Cl) a 2 + 8 + <b>7</b> : il lui manque juste 1 électron pour remplir sa couche. S'il en attrape un, sa couche est pleine, et il devient l'ion chlorure Cl⁻ (17 protons, 18 électrons). Tu sens venir la suite : le sodium veut donner un électron, le chlore veut en prendre un… On en reparle au chapitre suivant.</p>
+<p>En général, <b>les métaux</b> (à gauche du tableau) ont peu d'électrons extérieurs et préfèrent les <b>donner</b> : ils deviennent des ions +. <b>Les non-métaux</b> (à droite) en ont beaucoup et préfèrent en <b>prendre</b> ou en partager.</p>
+<div class="manip"><b>couches pleines et ions</b><ol><li>Ouvre le néon : regarde son badge « couches complètes, comme un gaz noble ».</li><li>Ouvre le sodium. Lis la ligne « Électrons » : 2, 8, 1. Enlève un électron (−1 sur les électrons) : la fiche dit « ion Sodium Na⁺ ».</li><li>Ouvre le chlore et ajoute un électron : voici l'ion chlorure Cl⁻, avec 2, 8, 8 électrons.</li></ol><div class="gos"><button data-go='{"v":"atomes","p":10,"n":10,"e":10}'>Le néon</button><button data-go='{"v":"atomes","p":11,"n":12,"e":11}'>Le sodium</button><button data-go='{"v":"atomes","p":17,"n":18,"e":17}'>Le chlore</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Pourquoi l'hélium et le néon ne réagissent-ils presque jamais ?</summary><p>Parce que leur couche extérieure est déjà pleine. Ils n'ont rien à gagner à s'attacher.</p></details>
+<details><summary>Combien d'attaches peut faire l'azote (N), qui a 5 électrons extérieurs ?</summary><p>3. Il range 2 électrons en un doublet, et il lui reste 3 électrons libres, donc 3 attaches.</p></details>
+<details><summary>Le magnésium a 2 électrons extérieurs. Quel ion va-t-il former ?</summary><p>Il donne ses 2 électrons et devient Mg²⁺ (charge +2).</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Électrons rangés en couches : 2, puis 8, puis 8…</li><li>Seule la couche extérieure compte en chimie.</li><li>Tout atome veut une couche extérieure pleine, comme un gaz noble.</li><li>Électron libre = une attache possible ; doublet = paire qui ne s'attache pas.</li><li>Ion = atome qui a donné (+) ou pris (−) des électrons.</li></ul></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="ch" id="a5-c6" data-t="Les liaisons : s'attacher">
+<span class="num">Chapitre 6</span><h2>Les liaisons : comment les atomes s'attachent</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>la liaison covalente : partager des électrons ;</li><li>les liaisons doubles et triples ;</li><li>la liaison ionique : donner un électron, et pourquoi le sel tient ensemble.</li></ul></div>
+<h3>Partager : la liaison covalente</h3>
+<p>Prends deux atomes d'hydrogène. Chacun a 1 électron, et il en voudrait 2 (sa couche ne contient que 2 places). Aucun des deux ne veut donner le sien. La solution : <b>partager</b>. Ils rapprochent leurs électrons, et la paire d'électrons se place entre les deux noyaux. Chaque noyau attire la paire (contraires s'attirent !), ce qui les tient ensemble. Et chaque atome peut « compter » les 2 électrons dans sa couche : les deux ont une couche pleine.</p>
+<figure><svg data-f="covalent" viewBox="0 0 720 210"></svg><figcaption>Une <b>liaison covalente</b> = une paire d'électrons partagée, un électron venant de chaque atome. On la dessine par un trait : H–H. C'est la molécule de dihydrogène.</figcaption></figure>
+<p>Un groupe d'atomes attachés par des liaisons covalentes s'appelle une <b>molécule</b>. Faisons la plus célèbre : l'eau. L'oxygène a 2 électrons libres (et 2 doublets). Il peut donc faire 2 liaisons : une avec chaque hydrogène.</p>
+<figure><svg data-f="water" viewBox="0 0 720 230"></svg><figcaption>La molécule d'eau, H₂O. <b>Compte les électrons autour de l'oxygène :</b> 2 doublets (4 électrons) + 2 liaisons (2 × 2 = 4 électrons partagés) = 8. Couche pleine ! Et chaque hydrogène a ses 2 électrons. Tout le monde est content : la molécule est finie.</figcaption></figure>
+<div class="why"><b>Pourquoi H₂O et pas H₃O ou HO ?</b>Parce que l'oxygène a exactement 2 électrons libres. Avec 1 seul hydrogène, il lui resterait un électron libre (la molécule ne serait pas finie). Avec 3, il n'aurait pas assez d'électrons libres pour s'attacher au troisième. Le nombre d'électrons libres fixe la recette de chaque molécule. C'est pour ça que la formule de l'eau est toujours H₂O.</div>
+<h3>Liaisons doubles et triples</h3>
+<p>Deux atomes d'oxygène côte à côte : chacun a 2 électrons libres. S'ils font une seule liaison, il leur reste encore 1 électron libre chacun. Ils peuvent alors en partager une deuxième paire : c'est une <b>liaison double</b>, O=O. L'azote, avec 3 électrons libres, fait même une <b>liaison triple</b> N≡N. Plus il y a de paires partagées, plus la liaison est solide et courte.</p>
+<figure><svg data-f="multi" viewBox="0 0 720 170"></svg><figcaption>Le dioxygène (l'oxygène de l'air) et le diazote (78 % de l'air). La triple liaison du diazote est si solide que ce gaz ne réagit presque avec rien.</figcaption></figure>
+<h3>Donner : la liaison ionique</h3>
+<p>Reprenons le sodium et le chlore du chapitre 5. Le sodium veut se débarrasser de 1 électron, le chlore veut en attraper 1. Ils ne partagent pas : <b>le sodium donne carrément son électron au chlore</b>. On obtient Na⁺ et Cl⁻. Et comme leurs charges sont contraires, ils s'attirent très fort. Cette attraction entre ions de charges opposées, c'est la <b>liaison ionique</b>.</p>
+<figure><svg data-f="ionic" viewBox="0 0 720 230"></svg><figcaption>Le sodium donne son électron extérieur au chlore. Les deux ont alors une couche pleine, et deviennent des ions de charges opposées, qui s'attirent. <b>Résultat : du chlorure de sodium, NaCl, le sel de cuisine.</b></figcaption></figure>
+<div class="know"><b>Bizarre mais vrai</b>Le sodium est un métal mou qui explose dans l'eau. Le chlore est un gaz vert et toxique. Ensemble, ils font le sel que tu mets sur tes frites ! Une fois liés, ils n'ont plus du tout les mêmes propriétés : c'est ça, une réaction chimique.</div>
+<div class="manip"><b>fabriquer des molécules</b><ol><li>« Deux H » : touche un H puis l'autre pour les relier. La molécule est finie quand il n'y a plus de points jaunes.</li><li>« De quoi faire de l'eau » : relie l'oxygène à chaque hydrogène. Touche l'oxygène et regarde la jauge « 8/8 électrons : couche pleine ».</li><li>« Deux O » : relie-les, puis touche la liaison pour la rendre double.</li><li>« Na et Cl » : relie-les. L'appli explique que le sodium donne son électron, et la liaison devient orange et pointillée : elle est ionique.</li></ol><div class="gos"><button data-go='{"v":"molecules","tray":["H","H"]}'>Deux H</button><button data-go='{"v":"molecules","tray":["H","O","H"]}'>De quoi faire de l’eau</button><button data-go='{"v":"molecules","tray":["O","O"]}'>Deux O</button><button data-go='{"v":"molecules","tray":["Na","Cl"]}'>Na et Cl</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Quelle est la différence entre une liaison covalente et une liaison ionique ?</summary><p>Covalente : deux atomes partagent une paire d'électrons. Ionique : un atome (souvent un métal) donne des électrons à l'autre, et les deux ions de charges opposées s'attirent.</p></details>
+<details><summary>Combien d'hydrogènes faut-il pour un carbone (4 électrons libres) ?</summary><p>4 : on obtient le méthane, CH₄, le gaz de la cuisinière.</p></details>
+<details><summary>Pourquoi deux atomes d'oxygène font-ils une liaison double ?</summary><p>Parce que chacun a 2 électrons libres : après une première liaison, il leur en reste un chacun, qu'ils partagent dans une deuxième liaison.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Liaison covalente = paire d'électrons partagée (un de chaque atome).</li><li>Nombre de liaisons d'un atome = son nombre d'électrons libres.</li><li>Liaisons doubles et triples : 2 ou 3 paires partagées.</li><li>Liaison ionique : un métal donne des électrons, les ions + et − s'attirent.</li></ul></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="ch" id="a5-c7" data-t="Les molécules et leurs formules">
+<span class="num">Chapitre 7</span><h2>Les molécules et leurs formules</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>comment lire une formule chimique ;</li><li>pourquoi la formule ne suffit pas toujours (les isomères) ;</li><li>pourquoi le carbone est le roi des molécules.</li></ul></div>
+<h3>Lire une formule</h3>
+<p>Une <b>formule</b> dit quels atomes il y a dans une molécule, et combien. On écrit le symbole de chaque élément, suivi d'un petit chiffre en bas qui donne le nombre (on n'écrit pas le 1). H₂O : 2 H et 1 O. CO₂ : 1 C et 2 O. C₂H₆O : 2 C, 6 H et 1 O.</p>
+<h3>Même formule, molécules différentes : les isomères</h3>
+<p>Prends 2 carbones, 6 hydrogènes et 1 oxygène. Tu peux les assembler de deux façons qui respectent toutes les règles d'électrons libres :</p>
+<figure><svg data-f="isomers" viewBox="0 0 720 230"></svg><figcaption>À gauche, l'<b>éthanol</b> (l'alcool des boissons) : l'oxygène est au bout, attaché à un H. À droite, l'<b>éther diméthylique</b> : l'oxygène est au milieu. Même formule C₂H₆O, mais l'un est un liquide qui bout à 78 °C, l'autre un gaz. On les appelle des <b>isomères</b>.</figcaption></figure>
+<div class="why"><b>Pourquoi c'est important ?</b>Parce que ça montre que <b>l'ordre dans lequel les atomes sont attachés compte autant que les atomes eux-mêmes</b>. C'est comme les lettres : « CHIEN » et « NICHE » ont les mêmes lettres, mais ce ne sont pas les mêmes mots. Les chimistes dessinent donc les molécules avec leurs liaisons, pas seulement leur formule.</div>
+<h3>Le carbone, roi des molécules</h3>
+<p>Le carbone a 4 électrons libres : il peut faire 4 liaisons, dans tous les sens, et s'attacher à d'autres carbones pour former des chaînes, des branches et des anneaux. C'est pour ça qu'il existe des millions de molécules à base de carbone. Toutes les molécules de la vie (sucres, graisses, protéines, ADN) sont construites autour de squelettes de carbone. On les appelle les molécules <b>organiques</b>.</p>
+<div class="manip"><b>inventer des molécules</b><ol><li>Le bouton pose 2 C, 1 O et 6 H sur la table. Construis l'éthanol (C–C–O, puis des H partout).</li><li>Défais tout (« Tout vider ») et refais les mêmes atomes avec l'oxygène au milieu : C–O–C. L'appli reconnaît l'éther : tu as fait deux isomères (et une mission !).</li><li>Regarde le catalogue en bas de l'atelier : 50 molécules à découvrir. Touche une case grise pour un indice.</li><li>Essaie d'inventer une molécule qui n'est pas au catalogue : il suffit que plus aucun atome n'ait de point jaune.</li></ol><div class="gos"><button data-go='{"v":"molecules","tray":["C","C","O","H","H","H","H","H","H"],"msg":"2 C, 1 O et 6 H : de quoi faire de l’éthanol ou son isomère !"}'>Les atomes de C₂H₆O</button><button data-go='{"v":"molecules","lib":"caffeine"}'>Voir la caféine</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Que veut dire la formule CO₂ ?</summary><p>Une molécule faite de 1 carbone et 2 oxygènes : le dioxyde de carbone, le gaz que tu expires.</p></details>
+<details><summary>Deux molécules ont la même formule. Sont-elles forcément identiques ?</summary><p>Non ! Si les atomes sont attachés dans un ordre différent, ce sont des isomères, avec des propriétés différentes.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Formule = liste des atomes et de leur nombre.</li><li>Isomères = même formule, atomes attachés autrement.</li><li>Le carbone (4 liaisons) forme des millions de molécules.</li></ul></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="ch" id="a5-c8" data-t="La forme des molécules">
+<span class="num">Chapitre 8</span><h2>La forme des molécules</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>pourquoi les molécules ne sont pas plates, mais ont une forme en 3D ;</li><li>comment prévoir cette forme avec une seule idée ;</li><li>que les molécules se tordent (les conformations).</li></ul></div>
+<p>Jusqu'ici, on a dessiné les molécules à plat, sur du papier. Mais elles vivent en 3D ! Et leur forme compte énormément : c'est elle qui explique pourquoi la glace flotte, pourquoi les médicaments agissent, pourquoi tu sens les odeurs.</p>
+<h3>Une seule idée : les nuages d'électrons s'écartent</h3>
+<p>Autour d'un atome, chaque liaison et chaque doublet est un petit <b>nuage d'électrons</b>. Tous ces nuages sont négatifs, donc <b>ils se repoussent</b> (pareils se repoussent !). Ils vont s'écarter le plus possible les uns des autres. C'est tout ! Cette idée suffit pour prévoir la forme de presque toutes les petites molécules.</p>
+<p>Fais l'expérience avec des ballons de baudruche : attache 2, 3 ou 4 ballons gonflés par leur nœud. Ils s'écartent tout seuls et prennent exactement les formes ci-dessous.</p>
+<figure><svg data-f="vsepr" viewBox="0 0 720 240"></svg><figcaption><b>2 nuages</b> : ils se mettent en ligne, de part et d'autre (180°). <b>3 nuages</b> : un triangle à plat (120°). <b>4 nuages</b> : un tétraèdre, une pyramide à base triangulaire, comme un trépied avec un bâton tout droit (109,5°). Le tétraèdre n'est pas plat : en 3D, c'est la meilleure façon d'écarter 4 nuages.</figcaption></figure>
+<h3>Les doublets sont invisibles, mais ils poussent</h3>
+<p>Dans l'eau, l'oxygène a 2 liaisons + 2 doublets = 4 nuages : ils se rangent en tétraèdre. Mais quand on regarde la molécule, on ne voit que les atomes, pas les doublets. Les 3 atomes forment donc un <b>V</b>, et non une ligne droite. Pareil pour l'ammoniac (NH₃) : 3 liaisons + 1 doublet = tétraèdre, et les atomes dessinent une <b>pyramide</b>.</p>
+<figure><svg data-f="vshapes" viewBox="0 0 720 230"></svg><figcaption>Trois molécules avec 4 nuages chacune, mais trois formes différentes selon le nombre de doublets (en jaune). <b>Les doublets poussent un peu plus fort que les liaisons</b> : ils resserrent l'angle, de 109,5° (méthane) à 107° (ammoniac) puis 104,5° (eau).</figcaption></figure>
+<div class="why"><b>Pourquoi le V de l'eau est si important ?</b>Parce qu'il rend la molécule d'eau « déséquilibrée » : l'oxygène attire les électrons plus fort que les hydrogènes, donc le côté oxygène est un peu négatif, le côté hydrogènes un peu positif. Si l'eau était droite, ces deux effets s'annuleraient. En V, non. C'est ce qui va permettre aux molécules d'eau de s'accrocher entre elles (chapitre 9) et à la glace de flotter.</div>
+<h3>Les molécules se tordent : les conformations</h3>
+<p>Une liaison simple, c'est comme un essieu : les deux moitiés de la molécule peuvent tourner autour. Chaque position s'appelle une <b>conformation</b>. C'est la même molécule, juste tordue différemment. Certaines positions sont plus confortables que d'autres : quand les atomes des deux côtés sont le plus loin possible les uns des autres, ils se gênent moins, et la molécule a moins d'énergie. Elle préfère ces positions.</p>
+<figure><svg data-f="newman" viewBox="0 0 720 210"></svg><figcaption>L'éthane (C₂H₆) vu dans l'axe de la liaison C–C. <b>Décalée</b> : les H de devant tombent entre ceux de derrière. Position préférée. <b>Éclipsée</b> : ils se cachent les uns derrière les autres et se gênent. Une liaison double, elle, bloque la rotation.</figcaption></figure>
+<div class="manip"><b>faire tourner les molécules en 3D</b><ol><li>Méthane, ammoniac, eau : fais tourner chaque molécule avec le doigt et compare les angles (affichés en vert). Active ou désactive les doublets non liants.</li><li>Dioxyde de carbone : une ligne droite (2 nuages autour du carbone).</li><li>Conformations : tourne l'éthane avec le curseur et regarde la courbe d'énergie. Le point jaune descend quand les H se décalent. Puis essaie le butane et la chaise du cyclohexane.</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"geo","id":"ch4"}'>Méthane</button><button data-go='{"v":"formes","tab":"geo","id":"nh3"}'>Ammoniac</button><button data-go='{"v":"formes","tab":"geo","id":"h2o"}'>Eau</button><button data-go='{"v":"formes","tab":"geo","id":"co2"}'>CO₂</button><button data-go='{"v":"formes","tab":"conf","id":"ethane","val":0}'>Tordre l'éthane</button><button data-go='{"v":"formes","tab":"conf","id":"butane","val":180}'>Le butane</button></div></div>
+<div class="manip"><b>calculer la forme de ta propre molécule</b><ol><li>Dans l'atelier 2, construis une molécule, puis touche « Fil rouge » sous son nom.</li><li>L'appli jette les atomes au hasard, puis les laisse s'écarter comme les ballons : regarde la forme apparaître. Elle te dit, atome par atome, combien il y a de nuages et quelle forme ça donne.</li><li>Ou essaie directement avec l'éthanol.</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"mine","lib":"etoh","id2":"forme"}'>La forme de l'éthanol</button><button data-go='{"v":"molecules","tray":["C","O","H","H","H","H"],"msg":"Construis une molécule, puis touche « Fil rouge » sous son nom."}'>Construire ma molécule</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Combien de nuages d'électrons autour du carbone du méthane, CH₄ ? Quelle forme ?</summary><p>4 liaisons, 0 doublet : 4 nuages, donc un tétraèdre, avec des angles de 109,5°.</p></details>
+<details><summary>Pourquoi la molécule d'eau est-elle en V et pas droite ?</summary><p>Parce que l'oxygène a aussi 2 doublets. Avec les 2 liaisons, ça fait 4 nuages en tétraèdre. On ne voit que les atomes : ils forment un V.</p></details>
+<details><summary>Le CO₂ est droit. Pourquoi ?</summary><p>Le carbone n'a que 2 nuages (deux liaisons doubles, une double compte pour un seul nuage) et pas de doublet : ils s'écartent à 180°, en ligne.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Les nuages d'électrons (liaisons et doublets) se repoussent et s'écartent au maximum.</li><li>2 nuages : ligne ; 3 : triangle ; 4 : tétraèdre.</li><li>Les doublets ne se voient pas mais plient la molécule (eau en V).</li><li>Une liaison simple peut tourner : la molécule change de conformation.</li></ul></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="ch" id="a5-c9" data-t="Solide, liquide, gaz">
+<span class="num">Chapitre 9</span><h2>Entre les molécules : solide, liquide, gaz</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>que les molécules s'attirent un peu entre elles ;</li><li>ce qu'est une liaison hydrogène ;</li><li>ce qui se passe quand on chauffe : fondre, bouillir.</li></ul></div>
+<p>Une molécule d'eau, c'est fini, toutes ses couches sont pleines. Alors pourquoi l'eau ne s'envole-t-elle pas en gaz ? Pourquoi les molécules d'eau restent-elles ensemble dans un verre ? Parce qu'entre les molécules aussi, il existe des attractions. Beaucoup plus faibles que les liaisons à l'intérieur d'une molécule, mais très importantes.</p>
+<h3>La liaison hydrogène</h3>
+<p>On l'a vu : dans l'eau, le côté oxygène est un peu négatif, et les hydrogènes un peu positifs. Alors un hydrogène d'une molécule est attiré par un doublet de l'oxygène de la molécule voisine (contraires s'attirent, encore !). Cette attraction s'appelle une <b>liaison hydrogène</b>. Elle se forme chaque fois qu'un H est attaché à un O, un N ou un F.</p>
+<figure><svg data-f="hbond" viewBox="0 0 720 240"></svg><figcaption>Des molécules d'eau qui se tiennent la main. <b>Pointillés jaunes : liaisons hydrogène.</b> Environ 20 fois plus faibles qu'une vraie liaison, mais il y en a énormément. C'est elles qui rendent l'eau « collante » : les gouttes, la montée de la sève dans les arbres, les insectes qui marchent sur l'eau.</figcaption></figure>
+<p>Les molécules sans H sur un O ou un N (comme le méthane) ne font pas de liaisons hydrogène. Elles ne s'attirent que très faiblement. C'est pour ça que le méthane est un gaz même par grand froid, alors que l'eau, une molécule de même taille, est liquide à la maison.</p>
+<h3>Les trois états de la matière</h3>
+<p>Les molécules bougent toujours un peu : elles vibrent, tournent, se cognent. Plus il fait chaud, plus elles s'agitent. C'est même ça, la température : l'agitation des molécules. Tout dépend alors d'une bataille entre deux choses : <b>l'agitation</b>, qui sépare, et <b>l'attraction</b> entre molécules, qui rassemble.</p>
+<figure><svg data-f="states" viewBox="0 0 720 230"></svg><figcaption><b>Solide</b> : l'attraction gagne. Les molécules restent à leur place, rangées, et vibrent juste. <b>Liquide</b> : match nul. Elles restent serrées mais glissent les unes sur les autres : ça coule. <b>Gaz</b> : l'agitation gagne. Elles se séparent et filent dans tous les sens.</figcaption></figure>
+<p>Quand on chauffe un solide, il <b>fond</b> (devient liquide) à une température précise : la glace fond à 0 °C. Si on chauffe encore, le liquide <b>bout</b> (devient gaz) : l'eau bout à 100 °C. Plus les molécules s'attirent fort, plus il faut chauffer : le sel, fait d'ions qui s'attirent énormément, ne fond qu'à 801 °C !</p>
+<div class="manip"><b>chauffer ta molécule</b><ol><li>Le bouton ouvre l'eau dans « Ma molécule », partie « Son cristal ».</li><li>Dans « Chauffer ou refroidir », touche « Solide », puis « Liquide », puis « Gaz ». Regarde les molécules se ranger, glisser, puis s'envoler.</li><li>Lis la case « Températures » : fusion à 0 °C, ébullition à 100 °C.</li><li>Recommence avec le méthane : la case « Type » dit « cristal moléculaire, à peine collé », et il est gazeux à la maison.</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"mine","lib":"h2o","id2":"cristal"}'>L'eau</button><button data-go='{"v":"formes","tab":"mine","lib":"ch4","id2":"cristal"}'>Le méthane</button><button data-go='{"v":"formes","tab":"mine","lib":"nacl","id2":"cristal"}'>Le sel</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Qu'est-ce qui tient les molécules d'eau ensemble dans un verre ?</summary><p>Les liaisons hydrogène : un H d'une molécule est attiré par un doublet de l'oxygène d'une voisine.</p></details>
+<details><summary>Que se passe-t-il pour les molécules quand l'eau bout ?</summary><p>Elles s'agitent tellement qu'elles se séparent complètement : elles deviennent un gaz, la vapeur d'eau.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Les molécules s'attirent un peu entre elles ; la liaison hydrogène est l'une des plus fortes de ces attractions.</li><li>Température = agitation des molécules.</li><li>Solide, liquide, gaz : l'attraction contre l'agitation.</li></ul></div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="ch" id="a5-c10" data-t="Les cristaux">
+<span class="num">Chapitre 10</span><h2>Les cristaux : quand la matière se range</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>ce qu'est un cristal, une maille ;</li><li>pourquoi un grain de sel est cubique et un flocon a six branches ;</li><li>pourquoi diamant et graphite, faits du même atome, sont si différents.</li></ul></div>
+<p>Dans un solide, les particules (atomes, ions ou molécules) restent à leur place. Souvent, elles se rangent de façon parfaitement régulière : le même petit motif se répète à l'identique, des milliards de fois, dans les trois directions. C'est un <b>cristal</b>.</p>
+<h3>La maille : la brique du cristal</h3>
+<p>Le plus petit morceau du motif qui se répète s'appelle la <b>maille</b>. Imagine un carrelage : un seul carreau, recopié à droite, à gauche, en haut, en bas, couvre tout le sol. Un cristal, c'est pareil en 3D : une maille recopiée dans les trois directions.</p>
+<figure><svg data-f="tiling" viewBox="0 0 720 260"></svg><figcaption>À gauche, une maille du sel (ici dessinée à plat). Au milieu, on la recopie. À droite, un grand morceau : <b>son contour reprend la forme de la maille</b>. Une maille carrée donne un cristal carré ; en 3D, une maille cubique donne un cristal cubique.</figcaption></figure>
+<div class="why"><b>Pourquoi les particules se rangent-elles ?</b>Parce que c'est la position la plus confortable. Chaque ion Na⁺ veut être entouré du maximum d'ions Cl⁻ (qui l'attirent) et le plus loin possible des autres Na⁺ (qui le repoussent). Le rangement en damier, en 3D, est la meilleure solution. Comme chaque ion fait le même calcul, le même rangement se répète partout.</div>
+<h3>Du rangement à la forme qu'on voit</h3>
+<p>Voilà le lien magique entre l'infiniment petit et ce qu'on voit à l'œil nu : <b>la forme d'un cristal vient de la forme de sa maille</b>.</p>
+<ul class="l"><li><b>Le sel</b> : maille cubique (ions Na⁺ et Cl⁻ en damier) → des grains de sel en petits cubes. Regarde du gros sel à la loupe !</li><li><b>La glace</b> : les molécules d'eau, en V, se tiennent par des liaisons hydrogène et forment des anneaux à 6 côtés → des cristaux hexagonaux, et des flocons à 6 branches.</li><li><b>Le cuivre</b> : des atomes de métal empilés comme des oranges sur un étal.</li></ul>
+<figure><svg data-f="iceflake" viewBox="0 0 720 230"></svg><figcaption>De l'anneau d'eau au flocon. <b>Les molécules d'eau forment des anneaux à 6 côtés</b> (les liaisons hydrogène imposent ces angles). Dans un nuage froid, le cristal pousse plus vite par ses 6 coins : il devient un flocon à 6 branches. Ces anneaux laissent des trous : la glace prend plus de place que l'eau liquide, c'est pour ça qu'elle flotte.</figcaption></figure>
+<h3>Un même atome, deux cristaux : diamant et graphite</h3>
+<p>Le diamant et la mine de crayon sont faits du même atome : du carbone pur ! La seule différence, c'est le rangement.</p>
+<figure><svg data-f="carbon" viewBox="0 0 720 230"></svg><figcaption><b>Diamant</b> : chaque carbone est attaché à 4 voisins en tétraèdre (comme dans le méthane), dans les 3 directions. Aucun point faible : c'est le matériau naturel le plus dur. <b>Graphite</b> : chaque carbone tient 3 voisins dans un plan, en nid d'abeille. Les feuillets sont empilés sans être attachés : ils glissent, et laissent un trait gris sur le papier.</figcaption></figure>
+<h3>Les métaux : une mer d'électrons</h3>
+<p>Dans un métal, chaque atome lâche ses électrons extérieurs, qui se promènent librement entre tous les atomes, comme une mer. Les ions + baignent dans cette mer d'électrons − qui les colle tous ensemble : c'est la <b>liaison métallique</b>. Ces électrons libres transportent le courant électrique et la chaleur, et rendent les métaux brillants.</p>
+<div class="manip"><b>zoomer de la maille au cristal</b><ol><li>Pour chaque cristal, pars de « Maille » et appuie sur « Lecture » : l'appli recopie la maille, puis dézoome jusqu'à notre échelle. Regarde la taille réelle en jaune grandir.</li><li>La maille de départ reste encadrée en jaune : tout le reste en est une copie.</li><li>Touche « Dans la vraie vie » : la salière, la neige (pousse le curseur « Tasser » pour faire une boule de neige !), le diamant taillé, la mine de crayon, le fil électrique.</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"cri","id":"sel","crT":0}'>Le sel</button><button data-go='{"v":"formes","tab":"cri","id":"glace","crT":0}'>La glace</button><button data-go='{"v":"formes","tab":"cri","id":"diamant","crT":0}'>Le diamant</button><button data-go='{"v":"formes","tab":"cri","id":"graphite","crT":0}'>Le graphite</button><button data-go='{"v":"formes","tab":"cri","id":"cuivre","crT":0}'>Le cuivre</button><button data-go='{"v":"formes","tab":"cri","id":"glace","crT":100,"life":true}'>La neige</button></div></div>
+<div class="manip"><b>le cristal de ta molécule</b><ol><li>Dans « Ma molécule », partie « Son cristal », utilise le curseur « Zoom arrière » : l'appli range ta molécule en cristal et devine sa forme à notre échelle (cube, plaquette, aiguille, prisme à 6 côtés…).</li><li>Compare le benzène (molécule plate : une aiguille) et le glycérol (des liaisons hydrogène : un bâtonnet à 6 côtés).</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"mine","lib":"benzene","id2":"cristal"}'>Le benzène</button><button data-go='{"v":"formes","tab":"mine","lib":"glycerol","id2":"cristal"}'>Le glycérol</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Qu'est-ce qu'une maille ?</summary><p>Le plus petit morceau du motif d'un cristal. En la recopiant dans les trois directions, on construit tout le cristal.</p></details>
+<details><summary>Pourquoi un grain de sel est-il cubique ?</summary><p>Parce que les ions Na⁺ et Cl⁻ sont rangés en damier dans une maille cubique. Le contour de l'empilement reprend cette forme.</p></details>
+<details><summary>Diamant et graphite : quelle différence ?</summary><p>Le même atome (carbone), rangé autrement : 4 voisins en tétraèdre dans le diamant (très dur), 3 voisins en feuillets dans le graphite (qui glissent).</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Cristal = particules rangées selon un motif qui se répète.</li><li>Maille = le plus petit motif ; elle donne sa forme au cristal.</li><li>Le rangement compte autant que l'atome : diamant et graphite.</li><li>Métaux : ions + dans une mer d'électrons.</li></ul></div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="ch" id="a5-c11" data-t="Le verre : un solide sans cristal">
+<span class="num">Chapitre 11</span><h2>Le verre : un solide sans cristal</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>que tous les solides ne sont pas des cristaux ;</li><li>ce qu'est un verre, et comment on l'obtient ;</li><li>pourquoi la vitesse de refroidissement change tout.</li></ul></div>
+<p>Pour se ranger en cristal, les particules ont besoin de <b>temps</b>. Quand un liquide refroidit doucement, chaque particule a le temps de trouver sa place idéale dans le rangement. Mais si on le refroidit <b>trop vite</b>, les particules sont figées sur place avant de s'être rangées. On obtient un solide, dur, mais en désordre : comme une photo du liquide. C'est un <b>verre</b>.</p>
+<figure><svg data-f="glass" viewBox="0 0 720 260"></svg><figcaption>La silice (SiO₂, le sable) dessinée à plat. <b>Refroidie lentement : le quartz</b>, un cristal, avec des anneaux tous à 6 côtés, bien rangés. <b>Refroidie d'un coup : le verre.</b> Chaque silicium tient toujours ses oxygènes, mais les anneaux ont 5, 6 ou 7 côtés, en désordre. Aucun motif ne se répète.</figcaption></figure>
+<div class="why"><b>Pourquoi le verre est-il transparent ?</b>Dans un objet fait de milliers de petits cristaux collés (comme le sable ou la neige), la lumière rebondit à chaque frontière entre deux cristaux : c'est blanc et opaque. Le verre, lui, est d'un seul tenant, et désordonné « partout pareil » : il n'y a pas de frontières, la lumière le traverse sans être déviée.</div>
+<p>Un cristal fond d'un coup, à une température précise (la glace à 0 °C). Un verre, lui, <b>ramollit petit à petit</b> quand on le chauffe : il devient pâteux, comme du miel épais. C'est ce qui permet au souffleur de verre de le façonner. Le verre se trouve aussi dans la nature et dans la cuisine :</p>
+<ul class="l"><li>l'<b>obsidienne</b>, une pierre noire et brillante des volcans : de la lave refroidie très vite ;</li><li>le <b>caramel dur</b> et le <b>sucre d'orge</b> : du sucre fondu refroidi trop vite pour cristalliser. Le sucre en morceaux, lui, est fait de petits cristaux.</li></ul>
+<div class="manip"><b>du sable fondu au verre</b><ol><li>Le bouton ouvre la silice refroidie lentement : des anneaux bleus à 6 côtés, bien rangés.</li><li>Touche « Fondu » : tout bouge.</li><li>Touche « Refroidi d'un coup » : le désordre est figé. Les anneaux orange (5 côtés) et verts (7 côtés) apparaissent.</li><li>Joue avec le curseur « Vitesse du refroidissement » : plus c'est rapide, plus c'est en désordre.</li><li>Dans « Ma molécule », le bouton « Gelé d'un coup » fait la même chose avec ta propre molécule.</li></ol><div class="gos"><button data-go='{"v":"formes","tab":"cri","id":"verre"}'>La silice</button><button data-go='{"v":"formes","tab":"mine","lib":"glycerol","id2":"cristal"}'>Geler ma molécule</button></div></div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Le verre est-il un cristal ?</summary><p>Non. C'est un solide, mais ses particules ne sont pas rangées selon un motif qui se répète.</p></details>
+<details><summary>Comment fabriquer un verre à partir d'un liquide ?</summary><p>En le refroidissant très vite, pour que les particules n'aient pas le temps de se ranger.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Refroidi lentement : un cristal. Refroidi vite : un verre.</li><li>Verre = solide désordonné, comme un liquide figé.</li><li>Un verre ramollit progressivement au lieu de fondre d'un coup.</li></ul></div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="ch" id="a5-c12" data-t="Les réactions dans la cuisine">
+<span class="num">Chapitre 12</span><h2>Les réactions chimiques dans la cuisine</h2>
+<div class="goal"><b>Dans ce chapitre, tu vas comprendre :</b><ul><li>ce qu'est une réaction chimique, et comment la reconnaître ;</li><li>ce que sont les acides et les bases ;</li><li>la différence entre dissoudre et réagir.</li></ul></div>
+<p>Une <b>réaction chimique</b>, c'est quand des liaisons se cassent et que d'autres se forment : les atomes changent de partenaires et fabriquent de nouvelles molécules. Les atomes, eux, ne disparaissent jamais et n'apparaissent jamais : ils sont juste réarrangés (le chimiste Lavoisier l'a résumé par « Rien ne se perd, rien ne se crée, tout se transforme »).</p>
+<p>Comment savoir qu'une réaction a eu lieu ? Il y a des indices : un <b>gaz</b> se forme (des bulles), une <b>couleur</b> change, un <b>solide</b> apparaît dans un liquide, ça chauffe ou ça refroidit.</p>
+<h3>Acides et bases</h3>
+<p>Le citron et le vinaigre piquent la langue : ce sont des <b>acides</b>. Le savon et le bicarbonate sont glissants ou doux : ce sont des <b>bases</b>, le contraire des acides. Quand on mélange un acide et une base, ils s'annulent : c'est une <b>neutralisation</b>. On mesure l'acidité avec le <b>pH</b>, un nombre de 0 à 14.</p>
+<figure><svg data-f="ph" viewBox="0 0 720 200"></svg><figcaption>L'échelle du pH, avec les couleurs que prend le <b>jus de chou rouge</b>. Ce jus contient des molécules qui changent de forme, donc de couleur, selon l'acidité : c'est un <b>indicateur coloré</b>. Rouge-rose dans l'acide, violet au neutre, bleu puis vert dans la base.</figcaption></figure>
+<h3>Le volcan : un gaz se forme</h3>
+<p>Mélange du vinaigre (acide) et du bicarbonate (base) : ça mousse énormément. L'acide et le bicarbonate réagissent et fabriquent du <b>dioxyde de carbone</b> (CO₂), un gaz. Les bulles font monter la mousse.</p>
+<h3>Dissoudre n'est pas réagir</h3>
+<p>Mets du sel dans l'eau et mélange : il disparaît. Ce n'est pas une réaction ! Les molécules d'eau entourent les ions Na⁺ et Cl⁻ et les arrachent du cristal un par un (le côté négatif de l'eau vers Na⁺, le côté positif vers Cl⁻). Le sel est toujours là, invisible : il est <b>dissous</b>. La preuve : si on laisse l'eau s'évaporer, les ions se rangent à nouveau… en petits cubes de sel !</p>
+<div class="manip"><b>le laboratoire du petit chimiste</b><ol><li>Verse du jus de chou rouge, puis du vinaigre : il devient rose. Ajoute de l'eau de chaux jusqu'à retrouver le violet : tu as neutralisé l'acide.</li><li>Vide, puis vinaigre + bicarbonate : le volcan !</li><li>Eau + sel, mélange, puis « Laisser évaporer » : des cristaux de sel réapparaissent.</li><li>Eau de chaux, puis « Souffler avec une paille » : l'eau devient blanche. Ton souffle contient du CO₂, qui fabrique de la craie.</li><li>Il y a 12 découvertes dans le cahier. Trouve-les toutes !</li></ol><div class="gos"><button data-go='{"v":"jeux","game":"labo"}'>Ouvrir le laboratoire</button></div></div>
+<div class="know"><b>À faire en vrai, avec un adulte</b>Fais bouillir quelques feuilles de chou rouge coupées dans de l'eau pendant 10 minutes, filtre : voilà ton indicateur. Répartis-le dans plusieurs verres et ajoute du citron, du vinaigre, du bicarbonate, du savon… Note les couleurs !</div>
+<div class="quiz"><b>Je vérifie</b>
+<details><summary>Quels indices montrent qu'une réaction chimique a lieu ?</summary><p>Un gaz qui se forme (bulles), un changement de couleur, un solide qui apparaît, de la chaleur ou du froid.</p></details>
+<details><summary>Quand le sel disparaît dans l'eau, est-ce une réaction ?</summary><p>Non, c'est une dissolution : les ions sont séparés et dispersés, mais pas transformés. On peut les récupérer en évaporant l'eau.</p></details></div>
+<div class="recap"><b>À retenir</b><ul><li>Réaction = des liaisons se cassent et d'autres se forment ; les atomes sont conservés.</li><li>Acide (citron) et base (savon) se neutralisent ; le pH mesure l'acidité.</li><li>Dissoudre n'est pas réagir.</li></ul></div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="ch" id="a5-c13" data-t="Le grand récapitulatif">
+<span class="num">Chapitre 13</span><h2>Le grand récapitulatif : le fil rouge</h2>
+<p>Bravo, tu as fait tout le chemin ! Récapitulons en une seule histoire, du plus petit au plus grand :</p>
+<figure><svg data-f="chain" viewBox="0 0 720 250"></svg><figcaption><b>Le fil rouge de la chimie.</b> Chaque étape s'explique avec la précédente.</figcaption></figure>
+<ol class="l">
+<li><b>Atome</b> : un noyau (protons, neutrons) entouré d'électrons. Le nombre de protons fixe l'élément.</li>
+<li><b>Couches</b> : les électrons se rangent en couches ; la couche extérieure veut être pleine.</li>
+<li><b>Liaisons</b> : pour remplir leur couche, les atomes partagent des électrons (covalente) ou en donnent (ionique).</li>
+<li><b>Molécules</b> : des atomes attachés ; leur recette dépend du nombre d'électrons libres.</li>
+<li><b>Formes</b> : les nuages d'électrons s'écartent, ce qui donne une forme 3D (tétraèdre, V…).</li>
+<li><b>Entre molécules</b> : des attractions plus faibles (liaisons hydrogène) décident si c'est solide, liquide ou gaz.</li>
+<li><b>Cristaux</b> : dans un solide, les particules se rangent en mailles ; la maille donne sa forme au cristal qu'on voit.</li>
+<li><b>Verre</b> : sans le temps de se ranger, un solide désordonné.</li></ol>
+<div class="manip"><b>le défi final : faire tout le fil rouge toi-même</b><ol><li>Atelier 1 : fabrique un atome d'oxygène neutre (8 protons, 8 neutrons, 8 électrons). Touche « Emporter dans le constructeur de molécules ».</li><li>Atelier 2 : ajoute deux hydrogènes et relie-les à l'oxygène. Touche « Fil rouge » sous « eau ».</li><li>Regarde l'appli calculer sa forme : un V à environ 104°. Pourquoi ? (Chapitre 8.)</li><li>Touche « Quel cristal ? » : zoome de la maille au cristal, puis chauffe et refroidis. Explique à quelqu'un ce que tu vois, avec les mots du cours !</li></ol><div class="gos"><button data-go='{"v":"atomes","p":8,"n":8,"e":8}'>Commencer le défi</button></div></div>
+<div class="know"><b>Et après ?</b>La chimie continue bien plus loin : les grosses molécules de la vie (protéines, ADN), les réactions qui donnent de l'énergie (la combustion, la respiration), les matériaux modernes (plastiques, semi-conducteurs des ordinateurs)… Mais tout repose sur ce que tu viens d'apprendre : des atomes qui veulent une couche pleine, et des électrons qui se repoussent.</div>
+</section>
+
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById("a5-"+id);
+const root=document.getElementById("a5")||document.body;
+// ---------- svg helpers ----------
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" fill="${o.c||"#fff"}" font-family="${o.f||"Nunito"}" font-weight="${o.w||800}" font-size="${o.s||15}"${o.st?` style="${o.st}"`:""}>${t}</text>`;
+const C=(x,y,r,f,o={})=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${o.s?` stroke="${o.s}" stroke-width="${o.w||2}"`:""}${o.d?` stroke-dasharray="${o.d}"`:""}${o.op?` opacity="${o.op}"`:""}/>`;
+const L=(x1,y1,x2,y2,c="#c9d1f2",w=4,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${d?` stroke-dasharray="${d}"`:""}/>`;
+const AR=(x1,y1,x2,y2,c="#ffd23f",w=4)=>{const a=Math.atan2(y2-y1,x2-x1),h=11;return L(x1,y1,x2,y2,c,w)+`<path d="M${x2} ${y2}L${x2-h*Math.cos(a-.5)} ${y2-h*Math.sin(a-.5)}M${x2} ${y2}L${x2-h*Math.cos(a+.5)} ${y2-h*Math.sin(a+.5)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+const COL={H:["#f4f6fb","#141a3c"],C:["#454a5c","#fff"],N:["#3a6bff","#fff"],O:["#ff4b3e","#fff"],F:["#9be04a","#141a3c"],Cl:["#2fbf71","#fff"],Na:["#a46bff","#fff"],Ne:["#e2a8ff","#141a3c"],Si:["#d9b26f","#141a3c"],Li:["#ff9d8a","#141a3c"],He:["#e2a8ff","#141a3c"]};
+const A=(x,y,el,r=22,q)=>{const[f,tc]=COL[el]||["#888","#fff"];return C(x,y,r,f)+C(x-r*.32,y-r*.34,r*.3,"#fff",{op:.35})+T(x,y+r*.35,el,{c:tc,f:"Baloo 2",s:r*.95})+(q?C(x+r*.8,y-r*.8,10,"#fff",{s:"#ff9f1a"})+T(x+r*.8,y-r*.8+4.5,q,{c:"#141a3c",s:13}):"")};
+const E=(x,y,r=5)=>C(x,y,r,"#ffd23f",{s:"#b88f00",w:1.2});
+const G=(x,y,r=4)=>C(x,y,r,"#8f9ac4");
+const nucleus=(cx,cy,p,n,rr=5.5)=>{let s="";const t=p+n;for(let i=0;i<t;i++){const r=rr*.78*Math.sqrt(i+.5),a=i*2.4,isP=Math.floor((i+1)*p/t)>Math.floor(i*p/t);s+=C((cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1),rr,isP?"#ff4b3e":"#aab5d6",{s:"#0b1643",w:.8})}return s};
+const shellAtom=(cx,cy,p,n,sh,R=[30,52,74],o={})=>{let s="";sh.forEach((k,i)=>{s+=C(cx,cy,R[i],"none",{s:"#46559a",w:2});const out=i==sh.length-1;for(let j=0;j<k;j++){const a=-Math.PI/2+j*2*Math.PI/k+(i*.3);s+=out||o.allY?E(cx+R[i]*Math.cos(a),cy+R[i]*Math.sin(a),5):C(cx+R[i]*Math.cos(a),cy+R[i]*Math.sin(a),4.5,"#8f9ac4")}});return s+nucleus(cx,cy,p,n,Math.max(3,6-p*.15))};
+const lewis=(x,y,el,free,pairs,r=24)=>{let s=A(x,y,el,r);const items=[];for(let i=0;i<free;i++)items.push(1);for(let i=0;i<pairs;i++)items.push(2);
+  const slots=[-90,0,90,180];items.forEach((it,i)=>{const a=slots[i]*Math.PI/180,cx=x+(r+10)*Math.cos(a),cy=y+(r+10)*Math.sin(a);if(it==1)s+=E(cx,cy,5.5);else{const px=-Math.sin(a)*5.5,py=Math.cos(a)*5.5;s+=G(cx+px,cy+py,4.5)+G(cx-px,cy-py,4.5)}});return s};
+const F={
+scale(){const items=[["Grain de sel","1 mm",90,"#f6f8ff"],["Cheveu","0,1 mm",60,"#c9a27a"],["Bactérie","1 µm",36,"#7ef0b0"],["Molécule","1 nm",20,"#ff9f1a"],["Atome","0,1 nm",10,"#ff4b3e"]];let s="";
+  items.forEach(([n,sz,r,c],i)=>{const x=70+i*145,y=110;s+=i==0?`<rect x="${x-r/2}" y="${y-r/2}" width="${r}" height="${r}" fill="${c}" transform="rotate(12 ${x} ${y})"/>`:i==1?`<path d="M${x-12} ${y-r} q24 ${r} 0 ${2*r}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`:i==2?`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.5}" fill="${c}"/>`:i==3?C(x-8,y,9,"#ff4b3e")+C(x+9,y-7,6,"#f4f6fb")+C(x+9,y+8,6,"#f4f6fb"):C(x,y,r,c)+C(x,y,r+9,"none",{s:"#ffd23f",w:1.5,d:"2 4"});
+    s+=T(x,190,n,{s:16,f:"Baloo 2"})+T(x,210,sz,{c:"#ffd23f",s:14});if(i<4)s+=AR(x+52,y,x+92,y)+T(x+72,y-14,i==0?"÷ 10":i==1?"÷ 100":i==2?"÷ 1 000":"÷ 10",{c:"#cfd7ff",s:12})});
+  return s+T(360,28,"De plus en plus petit →",{s:17,f:"Baloo 2",c:"#cfd7ff"})},
+anatomy(){let s=shellAtom(200,150,6,6,[2,4],[55,105]);
+  s+=AR(340,90,232,140,"#cfd7ff",2)+T(350,86,"Le noyau : protons + neutrons",{a:"start",s:16})+T(350,106,"(minuscule, presque toute la masse)",{a:"start",c:"#cfd7ff",s:13,w:600});
+  s+=AR(340,200,300,165,"#cfd7ff",2)+T(350,205,"Les électrons, rangés en couches",{a:"start",s:16})+T(350,225,"(très légers, ils bougent sans arrêt)",{a:"start",c:"#cfd7ff",s:13,w:600});
+  s+=C(515,272,9,"#ff4b3e")+T(531,277,"proton (+)",{a:"start",s:13})+C(420,272,9,"#aab5d6")+T(436,277,"neutron",{a:"start",s:13})+E(608,272,6)+T(618,277,"électron (−)",{a:"start",s:13});
+  return s+T(200,280,"Carbone : 6 protons, 6 neutrons, 6 électrons",{s:14,c:"#ffd23f"})},
+charges(){let s="";s+=C(90,75,26,"#ff4b3e")+T(90,84,"+",{s:28})+C(200,75,26,"#3a6bff")+T(200,84,"−",{s:28})+AR(120,75,165,75,"#7ef0b0",3)+AR(170,75,125,75,"#7ef0b0",3)+T(145,130,"contraires : ils s'attirent",{c:"#7ef0b0"});
+  s+=C(330,75,26,"#ff4b3e")+T(330,84,"+",{s:28})+C(430,75,26,"#ff4b3e")+T(430,84,"+",{s:28})+AR(300,75,270,75,"#ff8a80",3)+AR(460,75,490,75,"#ff8a80",3)+T(380,130,"pareils : ils se repoussent",{c:"#ff8a80"});
+  s+=C(570,75,26,"#3a6bff")+T(570,84,"−",{s:28})+C(660,75,26,"#3a6bff")+T(660,84,"−",{s:28})+AR(540,75,515,75,"#ff8a80",3)+AR(690,75,712,75,"#ff8a80",3)+T(615,130,"pareils : ils se repoussent",{c:"#ff8a80"});return s},
+first3(){const d=[["Hydrogène",1,0,[1]],["Hélium",2,2,[2]],["Lithium",3,4,[2,1]]];let s="";d.forEach(([n,p,ne,sh],i)=>{const x=120+i*240;s+=shellAtom(x,95,p,ne,sh,[38,62]);s+=T(x,192,n,{f:"Baloo 2",s:18})+T(x,212,`${p} proton${p>1?"s":""}, ${ne} neutron${ne>1?"s":""}, ${p} électron${p>1?"s":""}`,{c:"#cfd7ff",s:13,w:600});if(i<2)s+=AR(x+80,95,x+160,95)+T(x+120,80,"+1 proton",{c:"#ffd23f",s:13})});return s},
+ptable(){const SY="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr".split(" ");
+  const cat=z=>[2,10,18,36].includes(z)?"#e2a8ff":[9,17,35].includes(z)?"#b5b8ff":[1,6,7,8,15,16,34].includes(z)?"#8fd3ff":[3,11,19].includes(z)?"#ff9d8a":[4,12,20].includes(z)?"#ffc46b":z>=21&&z<=30?"#ffe38a":[5,14,32,33].includes(z)?"#86dcc3":"#b7e3a1";
+  const pos=z=>z==1?[0,0]:z==2?[17,0]:z<=4?[z-3,1]:z<=10?[z+7,1]:z<=12?[z-11,2]:z<=18?[z-1,2]:[z-19,3];const w=38,h=50,x0=18,y0=18;let s="";
+  SY.forEach((sy,i)=>{const z=i+1,[c,r]=pos(z),x=x0+c*w,y=y0+r*(h+6);const hl=[1,6,7,8,11,17,26,29].includes(z);s+=`<rect x="${x}" y="${y}" width="${w-3}" height="${h}" rx="6" fill="${cat(z)}" ${hl?'stroke="#fff" stroke-width="3"':""}/>`+T(x+(w-3)/2,y+16,z,{c:"#141a3c",s:11,w:700})+T(x+(w-3)/2,y+38,sy,{c:"#141a3c",s:17,f:"Baloo 2"})});
+  const leg=[["#ff9d8a","alcalins"],["#ffc46b","alcalino-terreux"],["#ffe38a","transition"],["#b7e3a1","autres métaux"],["#86dcc3","métalloïdes"],["#8fd3ff","non-métaux"],["#b5b8ff","halogènes"],["#e2a8ff","gaz nobles"]];
+  leg.forEach(([c,t],i)=>{const x=18+(i%4)*175,y=258+Math.floor(i/4)*22;s+=`<rect x="${x}" y="${y-11}" width="14" height="14" rx="3" fill="${c}"/>`+T(x+20,y,t,{a:"start",s:13,w:700})});return s},
+isotopes(){let s="";[[6,"Carbone 12","stable, 99 %"],[7,"Carbone 13","stable, 1 %"],[8,"Carbone 14","radioactif"]].forEach(([n,t,st],i)=>{const x=120+i*240;s+=nucleus(x,90,6,n,11);s+=T(x,175,t,{f:"Baloo 2",s:18})+T(x,195,`6 protons + ${n} neutrons`,{c:"#cfd7ff",s:13,w:600})+T(x,215,st,{c:i==2?"#ffb86b":"#7ef0b0",s:14})});return s},
+decay(){let s="";const row=(y,lab,a,b,out,txt)=>{s+=T(20,y-38,lab,{a:"start",s:16,f:"Baloo 2",c:"#ffd23f"})+nucleus(110,y,a[0],a[1],7)+AR(180,y,250,y)+nucleus(330,y,b[0],b[1],7)+out(430,y)+T(520,y+5,txt,{a:"start",s:13,c:"#cfd7ff",w:600})};
+  row(70,"Alpha (α)",[8,8],[6,6],(x,y)=>T(x-25,y+5,"+",{s:22})+nucleus(x+10,y,2,2,7)," 2 protons et 2 neutrons partent");
+  row(190,"Bêta moins (β−)",[6,8],[7,7],(x,y)=>T(x-25,y+5,"+",{s:22})+E(x+5,y,7)," un neutron devient proton");
+  return s+T(110,250,"avant",{c:"#cfd7ff",s:13})+T(330,250,"après",{c:"#cfd7ff",s:13})},
+shells(){const d=[["H",1,0,[1]],["C",6,6,[2,4]],["O",8,8,[2,6]],["Ne",10,10,[2,8]],["Na",11,12,[2,8,1]]];let s="";d.forEach(([el,p,n,sh],i)=>{const x=75+i*143,y=110;s+=shellAtom(x,y,p,n,sh,[26,44,62]);s+=T(x,205,el,{f:"Baloo 2",s:20})+T(x,226,sh.join(" + "),{c:"#cfd7ff",s:14})+(el=="Ne"?T(x,244,"couche pleine !",{c:"#7ef0b0",s:13}):"")});return s},
+lewis(){const d=[["H",1,0],["C",4,0],["N",3,1],["O",2,2],["F",1,3],["Ne",0,4]];let s="";d.forEach(([el,f,p],i)=>{const x=65+i*118;s+=lewis(x,85,el,f,p);s+=T(x,160,`${f} libre${f>1?"s":""}`,{c:"#ffd23f",s:14})+T(x,180,`${p} doublet${p>1?"s":""}`,{c:"#cfd7ff",s:13,w:600})});return s},
+covalent(){let s="";s+=A(80,100,"H",26)+E(115,100,6)+T(160,108,"+",{s:28})+E(205,100,6)+A(240,100,"H",26)+AR(290,100,370,100);
+  s+=`<ellipse cx="510" cy="100" rx="80" ry="44" fill="#ffd23f" opacity=".12" stroke="#ffd23f" stroke-dasharray="4 5"/>`+A(470,100,"H",26)+A(550,100,"H",26)+E(510,92,6)+E(510,108,6);
+  s+=T(160,175,"Chacun a 1 électron, il en voudrait 2",{c:"#cfd7ff",s:14})+T(510,175,"La paire partagée compte pour les deux",{c:"#7ef0b0",s:14})+T(510,195,"H–H",{s:16,f:"Baloo 2",c:"#ffd23f"});return s},
+water(){let s="";const ox=360,oy=110;s+=L(ox,oy,ox-110,oy+60,"#c9d1f2",6)+L(ox,oy,ox+110,oy+60,"#c9d1f2",6);s+=A(ox,oy,"O",30)+A(ox-110,oy+60,"H",22)+A(ox+110,oy+60,"H",22);
+  s+=E(ox-58,oy+27,5)+E(ox-48,oy+38,5)+E(ox+58,oy+27,5)+E(ox+48,oy+38,5);s+=G(ox-30,oy-40,5)+G(ox-15,oy-46,5)+G(ox+15,oy-46,5)+G(ox+30,oy-40,5);
+  s+=T(ox,30,"2 doublets (gris) = 4 électrons",{c:"#cfd7ff",s:14})+T(160,120,"liaison = 2 électrons",{c:"#ffd23f",s:14})+T(560,120,"liaison = 2 électrons",{c:"#ffd23f",s:14})+T(ox,215,"Autour de l'oxygène : 4 + 2 + 2 = 8 électrons. Couche pleine !",{c:"#7ef0b0",s:15});return s},
+multi(){let s="";s+=L(120,80,220,80,"#c9d1f2",5)+L(120,70,220,70,"#c9d1f2",5).replace("70","92").replace("70","92");
+  s=L(120,72,220,72,"#c9d1f2",5)+L(120,88,220,88,"#c9d1f2",5)+A(120,80,"O",28)+A(220,80,"O",28)+T(170,140,"O=O : liaison double",{s:16,f:"Baloo 2"});
+  s+=L(460,66,580,66,"#c9d1f2",5)+L(460,80,580,80,"#c9d1f2",5)+L(460,94,580,94,"#c9d1f2",5)+A(460,80,"N",28)+A(580,80,"N",28)+T(520,140,"N≡N : liaison triple",{s:16,f:"Baloo 2"});return s},
+ionic(){let s="";s+=shellAtom(130,100,11,12,[2,8,1],[22,40,58])+shellAtom(400,100,17,18,[2,8,7],[22,40,58]);
+  s+=`<path d="M190 100 Q 265 30 336 92" stroke="#ffd23f" stroke-width="3" fill="none" stroke-dasharray="6 6"/>`+AR(320,80,336,93);
+  s+=T(130,185,"Na : 2 + 8 + 1",{s:15})+T(400,185,"Cl : 2 + 8 + 7",{s:15})+T(265,40,"l'électron passe",{c:"#ffd23f",s:13});
+  s+=AR(480,100,520,100)+A(570,100,"Na",26,"+")+A(660,100,"Cl",32,"−")+L(597,100,628,100,"#ff9f1a",4,"3 7")+T(615,185,"Na⁺ et Cl⁻ s'attirent",{c:"#7ef0b0",s:15});return s},
+isomers(){let s="";const mol=(atoms,bonds)=>{let o="";bonds.forEach(([a,b])=>o+=L(atoms[a][1],atoms[a][2],atoms[b][1],atoms[b][2],"#c9d1f2",5));atoms.forEach(([el,x,y])=>o+=A(x,y,el,el=="H"?15:21));return o};
+  s+=mol([["C",100,110],["C",180,110],["O",260,110],["H",320,110],["H",100,55],["H",100,165],["H",45,110],["H",180,55],["H",180,165]],[[0,1],[1,2],[2,3],[0,4],[0,5],[0,6],[1,7],[1,8]]);
+  s+=mol([["C",460,110],["O",540,110],["C",620,110],["H",460,55],["H",460,165],["H",405,110],["H",620,55],["H",620,165],["H",675,110]],[[0,1],[1,2],[0,3],[0,4],[0,5],[2,6],[2,7],[2,8]]);
+  s+=T(180,210,"Éthanol : liquide",{s:16,f:"Baloo 2"})+T(540,210,"Éther diméthylique : gaz",{s:16,f:"Baloo 2"})+T(360,30,"Même formule : C₂H₆O",{c:"#ffd23f",s:16});return s},
+vsepr(){let s="";const cen=(x,y,dirs,lab,ang)=>{let o="";dirs.forEach(([dx,dy,back])=>{o+=back?L(x,y,x+dx,y+dy,"#8f9ac4",5,"4 6"):L(x,y,x+dx,y+dy,"#c9d1f2",6);o+=`<ellipse cx="${x+dx*.75}" cy="${y+dy*.75}" rx="18" ry="11" transform="rotate(${Math.atan2(dy,dx)*180/Math.PI} ${x+dx*.75} ${y+dy*.75})" fill="#ffd23f" opacity="${back?.18:.3}"/>`});o+=C(x,y,16,"#454a5c");return o+T(x,200,lab,{s:16,f:"Baloo 2"})+T(x,220,ang,{c:"#7ef0b0",s:14})};
+  s+=cen(110,105,[[-80,0],[80,0]],"2 nuages : ligne","180°");s+=cen(350,110,[[0,-75],[65,38],[-65,38]],"3 nuages : triangle","120°");
+  s+=cen(590,110,[[0,-78],[-70,30],[42,42],[30,20,1]],"4 nuages : tétraèdre","109,5°");return s},
+vshapes(){let s="";const m=(x,el,hs,lps,lab,ang)=>{let o="";lps.forEach(([dx,dy])=>o+=`<ellipse cx="${x+dx*.7}" cy="${95+dy*.7}" rx="22" ry="13" transform="rotate(${Math.atan2(dy,dx)*180/Math.PI} ${x+dx*.7} ${95+dy*.7})" fill="#ffd23f" opacity=".3" stroke="#ffd23f"/>`);
+  hs.forEach(([dx,dy])=>o+=L(x,95,x+dx,95+dy,"#c9d1f2",6));o+=A(x,95,el,24);hs.forEach(([dx,dy])=>o+=A(x+dx,95+dy,"H",15));return o+T(x,195,lab,{s:16,f:"Baloo 2"})+T(x,215,ang,{c:"#7ef0b0",s:14})};
+  s+=m(120,"C",[[0,-62],[-58,22],[30,48],[48,20]],[],"Méthane : tétraèdre","109,5°");s+=m(360,"N",[[-58,22],[30,48],[52,18]],[[0,-62]],"Ammoniac : pyramide","107°");s+=m(600,"O",[[-55,40],[55,40]],[[-38,-50],[38,-50]],"Eau : en V","104,5°");return s},
+newman(){let s="";const nm=(x,off,lab)=>{let o=C(x,100,48,"none",{s:"#c9d1f2",w:3});[0,120,240].forEach(a=>{const t=(a-90)*Math.PI/180;o+=L(x,100,x+70*Math.cos(t),100+70*Math.sin(t),"#c9d1f2",4)+A(x+78*Math.cos(t),100+78*Math.sin(t),"H",13)});
+  [0,120,240].forEach(a=>{const t=(a-90+off)*Math.PI/180;o+=L(x+48*Math.cos(t),100+48*Math.sin(t),x+70*Math.cos(t)+(off?0:9),100+70*Math.sin(t)+(off?0:-5),"#8f9ac4",4)+A(x+80*Math.cos(t)+(off?0:12),100+80*Math.sin(t)+(off?0:-7),"H",11)});
+  return o+C(x,100,7,"#454a5c")+T(x,200,lab,{s:16,f:"Baloo 2"})};s+=nm(200,60,"Décalée : confortable")+nm(520,0,"Éclipsée : ça gêne");return s},
+hbond(){let s="";const w=(x,y,a)=>{const r=a*Math.PI/180,h1=[x+30*Math.cos(r-.91),y+30*Math.sin(r-.91)],h2=[x+30*Math.cos(r+.91),y+30*Math.sin(r+.91)];return{o:[x,y],h:[h1,h2],svg:L(x,y,h1[0],h1[1],"#c9d1f2",5)+L(x,y,h2[0],h2[1],"#c9d1f2",5)+A(x,y,"O",18)+A(h1[0],h1[1],"H",11)+A(h2[0],h2[1],"H",11)}};
+  const ws=[w(140,120,0),w(260,70,200),w(270,180,140),w(400,120,-20),w(520,70,190),w(530,175,150),w(640,125,10)];
+  const pairs=[[0,0,1],[0,1,2],[3,0,4],[3,1,5],[1,1,3],[2,0,3],[4,1,6],[5,0,6]];
+  pairs.forEach(([a,hi,b])=>{const h=ws[a].h[hi],o=ws[b].o;s+=L(h[0],h[1],o[0]+(h[0]-o[0])*.25,o[1]+(h[1]-o[1])*.25,"#ffd23f",3,"4 5")});ws.forEach(x=>s+=x.svg);return s},
+states(){let s="";const box=(x,lab,pts,arrows)=>{let o=`<rect x="${x}" y="30" width="200" height="160" rx="14" fill="none" stroke="#c9d1f2" stroke-width="3"/>`;pts.forEach(([px,py])=>{o+=C(x+px,30+py,11,"#ff4b3e")+C(x+px+9,30+py-7,6,"#f4f6fb")});
+  (arrows||[]).forEach(([px,py,dx,dy])=>o+=AR(x+px,30+py,x+px+dx,30+py+dy,"#ffd23f",2));return o+T(x+100,215,lab,{s:17,f:"Baloo 2"})};
+  const sol=[];for(let i=0;i<5;i++)for(let j=0;j<4;j++)sol.push([30+i*35,30+j*35]);s+=box(20,"Solide : rangé",sol);
+  const liq=[[30,120],[62,135],[95,118],[130,140],[165,125],[45,85],[85,95],[120,100],[155,88],[30,150],[70,150],[110,150],[150,150],[175,150],[100,70]];s+=box(260,"Liquide : en vrac",liq);
+  s+=box(500,"Gaz : libre",[[40,40],[150,60],[90,120],[170,140],[40,140]],[[52,46,22,10],[162,66,-18,18],[102,126,20,-20],[182,146,-6,-26],[52,146,22,-4]]);return s},
+tiling(){let s="";const cell=(x,y,sz,hl)=>{let o="";for(let i=0;i<3;i++)for(let j=0;j<3;j++){const na=(i+j)%2==0;o+=C(x+i*sz/2,y+j*sz/2,na?sz*.13:sz*.2,na?"#a46bff":"#2fbf71")}if(hl)o+=`<rect x="${x-6}" y="${y-6}" width="${sz+12}" height="${sz+12}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;return o};
+  s+=cell(60,80,90,true)+T(105,230,"1 maille",{s:16,f:"Baloo 2"});s+=AR(185,125,225,125);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=cell(250+i*45,60+j*45,45,i==0&&j==0);s+=T(318,230,"On la recopie",{s:16,f:"Baloo 2"});s+=AR(410,125,450,125);
+  for(let i=0;i<12;i++)for(let j=0;j<12;j++){const na=(i+j)%2==0;s+=C(480+i*15,40+j*15,na?3:4.6,na?"#a46bff":"#2fbf71")}s+=`<rect x="472" y="32" width="181" height="181" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>`+T(565,240,"Un carré, comme la maille",{s:16,f:"Baloo 2"});return s},
+iceflake(){let s="";const cx=150,cy=115;for(let k=0;k<6;k++){const a=k*Math.PI/3,b=(k+1)*Math.PI/3;s+=L(cx+62*Math.cos(a),cy+62*Math.sin(a),cx+62*Math.cos(b),cy+62*Math.sin(b),"#ffd23f",3,"4 5")}
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;s+=A(cx+62*Math.cos(a),cy+62*Math.sin(a),"O",15)}s+=T(cx,215,"Un anneau de 6 molécules d'eau",{s:15,f:"Baloo 2"});
+  s+=AR(245,115,290,115);let h="";for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;h+=`${360+55*Math.cos(a)},${115+55*Math.sin(a)} `}s+=`<polygon points="${h}" fill="#bfe6ff" opacity=".8" stroke="#fff" stroke-width="2"/>`+T(360,215,"Un petit prisme à 6 côtés",{s:15,f:"Baloo 2"});
+  s+=AR(430,115,475,115);let f="";for(let k=0;k<6;k++){const a=k*Math.PI/3,x=590,y=115;f+=L(x,y,x+85*Math.cos(a),y+85*Math.sin(a),"#e8f6ff",7);[35,58].forEach(d=>[1,-1].forEach(sg=>{const px=x+d*Math.cos(a),py=y+d*Math.sin(a),b=a+sg*Math.PI/3;f+=L(px,py,px+22*Math.cos(b),py+22*Math.sin(b),"#e8f6ff",5)}))}s+=f+T(590,215,"Un flocon à 6 branches",{s:15,f:"Baloo 2"});return s},
+carbon(){let s="";const pts=[[140,60],[100,110],[180,110],[140,160],[60,60],[220,60],[60,160],[220,160]];const bd=[[0,1],[0,2],[1,3],[2,3],[1,4],[2,5],[1,6],[2,7],[0,4],[0,5],[3,6],[3,7]];
+  s+=L(100,110,180,110,"#8f9ac4",4,"4 6");bd.forEach(([a,b])=>{if((a==1&&b==2))return;s+=L(pts[a][0],pts[a][1],pts[b][0],pts[b][1],"#c9d1f2",5)});pts.forEach(([x,y])=>s+=A(x,y,"C",14));s+=T(140,215,"Diamant : 4 voisins, très dur",{s:16,f:"Baloo 2"});
+  for(let L2=0;L2<3;L2++){const y=55+L2*55,off=L2%2?18:0;let h="";for(let i=0;i<8;i++){const x=400+off+i*36;s+=L(x,y,x+18,y-12,"#c9d1f2",4)+L(x+18,y-12,x+36,y,"#c9d1f2",4);s+=C(x,y,7,"#454a5c")+C(x+18,y-12,7,"#454a5c")}}
+  s+=AR(700,70,700,150,"#ffd23f",2)+T(560,215,"Graphite : feuillets qui glissent",{s:16,f:"Baloo 2"})+T(690,170,"glisse",{c:"#ffd23f",s:12});return s},
+glass(){let s="";const hex=(cx,cy,r,col,n=6,jit=0,seed=1)=>{let pts=[];for(let k=0;k<n;k++){const a=k*2*Math.PI/n+jit*Math.sin(seed*7+k*3);const rr=r*(1+jit*.6*Math.sin(seed*5+k*11));pts.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}let o=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${col}" opacity=".55" stroke="#c9d1f2" stroke-width="2"/>`;pts.forEach(([x,y],i)=>{const[x2,y2]=pts[(i+1)%n];o+=C((x+x2)/2,(y+y2)/2,4,"#ff4b3e")});pts.forEach(([x,y])=>o+=C(x,y,6,"#d9b26f"));return o};
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=60+i*60+(j%2)*30,y=60+j*52;s+=hex(x,y,30,"#5aa0ff")}s+=T(160,240,"Quartz : refroidi lentement",{s:16,f:"Baloo 2"});
+  const rings=[[430,65,6],[490,60,5],[555,70,7],[620,62,6],[445,130,7],[510,122,6],[575,135,5],[640,128,6],[460,190,5],[530,185,7],[600,195,6]];rings.forEach(([x,y,n],k)=>s+=hex(x,y,n==5?26:n==7?34:30,n==5?"#ff9f1a":n==7?"#2fbf71":"#5aa0ff",n,.12,k+1));
+  s+=T(540,240,"Verre : refroidi d'un coup",{s:16,f:"Baloo 2"});return s},
+ph(){let s="";const cols=["#e2264b","#e2264b","#d6448f","#d6448f","#c0409a","#a43fa0","#7b3fa0","#7b3fa0","#3f5fd6","#3f5fd6","#2fa86b","#2fa86b","#e6d23a","#e6d23a","#e6d23a"];
+  for(let i=0;i<15;i++)s+=`<rect x="${30+i*44}" y="60" width="44" height="50" fill="${cols[i]}"/>`+T(52+i*44,90,i,{c:i>11?"#141a3c":"#fff",s:15});
+  s+=T(80,45,"acide",{c:"#ff8a80",s:16,f:"Baloo 2"})+T(360,45,"neutre",{c:"#e2a8ff",s:16,f:"Baloo 2"})+T(640,45,"basique",{c:"#7ef0b0",s:16,f:"Baloo 2"});
+  [[2,"citron"],[3,"vinaigre"],[7,"eau pure"],[8.3,"bicarbonate"],[10,"savon"],[12.4,"eau de chaux"]].forEach(([p,t],i)=>{const x=52+p*44;s+=L(x,115,x,135+(i%2)*22,"#c9d1f2",2)+T(x,152+(i%2)*22,t,{s:13,w:700})});return s},
+chain(){let s="";const st=[["Atome",(x,y)=>shellAtom(x,y,8,8,[2,6],[16,28])],["Molécule",(x,y)=>L(x,y,x-28,y+22,"#c9d1f2",5)+L(x,y,x+28,y+22,"#c9d1f2",5)+A(x,y,"O",18)+A(x-28,y+22,"H",11)+A(x+28,y+22,"H",11)],["Forme 3D",(x,y)=>`<ellipse cx="${x-12}" cy="${y-24}" rx="12" ry="7" transform="rotate(-60 ${x-12} ${y-24})" fill="#ffd23f" opacity=".4"/><ellipse cx="${x+12}" cy="${y-24}" rx="12" ry="7" transform="rotate(60 ${x+12} ${y-24})" fill="#ffd23f" opacity=".4"/>`+L(x,y,x-28,y+20,"#c9d1f2",5)+L(x,y,x+28,y+20,"#c9d1f2",5)+A(x,y,"O",16)+A(x-28,y+20,"H",10)+A(x+28,y+20,"H",10)+T(x,y+50,"104,5°",{c:"#7ef0b0",s:12})],
+   ["Cristal",(x,y)=>{let o="";for(let k=0;k<6;k++){const a=k*Math.PI/3;o+=L(x+28*Math.cos(a),y+28*Math.sin(a),x+28*Math.cos(a+Math.PI/3),y+28*Math.sin(a+Math.PI/3),"#ffd23f",2,"3 4")+A(x+28*Math.cos(a),y+28*Math.sin(a),"O",8)}return o}],["Flocon",(x,y)=>{let o="";for(let k=0;k<6;k++){const a=k*Math.PI/3;o+=L(x,y,x+40*Math.cos(a),y+40*Math.sin(a),"#e8f6ff",5);[1,-1].forEach(sg=>{const px=x+24*Math.cos(a),py=y+24*Math.sin(a),b=a+sg*Math.PI/3;o+=L(px,py,px+12*Math.cos(b),py+12*Math.sin(b),"#e8f6ff",3)})}return o}]];
+  st.forEach(([t,f],i)=>{const x=72+i*144;s+=f(x,105)+T(x,195,t,{s:17,f:"Baloo 2"});if(i<4)s+=AR(x+50,105,x+92,105)});
+  return s+T(360,232,"électrons → liaisons → répulsion des nuages → rangement → forme qu'on voit",{c:"#cfd7ff",s:13,w:700})}};
+root.querySelectorAll("svg[data-f]").forEach(sv=>{const f=F[sv.dataset.f];if(f)try{sv.innerHTML=f()}catch(e){console.error(sv.dataset.f,e)}});
+// ---------- manip buttons ----------
+root.addEventListener("click",ev=>{const b=ev.target.closest("[data-go]");if(!b)return;let d;try{d=JSON.parse(b.dataset.go)}catch(_){return}if(window.chemGo)window.chemGo(d)});
+// ---------- toc & progress ----------
+let done={};try{done=JSON.parse(localStorage.getItem("cours-chimie")||"{}")}catch(_){}
+const secs=[...root.querySelectorAll("section.ch")];
+secs.forEach((sc,i)=>{const nx=secs[i+1];sc.insertAdjacentHTML("beforeend",`<div class="endrow"><label><input type="checkbox" data-ck="${sc.id}" ${done[sc.id]?"checked":""}> J'ai compris ce chapitre</label>${nx?`<a href="#cours" data-jump="${nx.id}">Chapitre suivant : ${nx.dataset.t} →</a>`:""}</div>`)});
+function toc(){const n=secs.filter(s=>done[s.id]).length;$("toc").innerHTML=`<b>Sommaire</b><ol>${secs.map((s,i)=>`<li><a href="#cours" data-jump="${s.id}" class="${done[s.id]?"done":""}"><span class="n">${done[s.id]?"✓":i+1}</span><span>${s.dataset.t}</span></a></li>`).join("")}</ol><div class="prog"><i style="width:${n/secs.length*100}%"></i></div><small>${n} chapitre${n>1?"s":""} compris sur ${secs.length}</small>`}
+toc();
+root.addEventListener("click",ev=>{const a=ev.target.closest("[data-jump]");if(!a)return;ev.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
+root.addEventListener("change",ev=>{const c=ev.target.closest("[data-ck]");if(!c)return;done[c.dataset.ck]=c.checked;try{localStorage.setItem("cours-chimie",JSON.stringify(done))}catch(_){}toc()});
+// remember scroll position in course
+let lastY=0;window.addEventListener("scroll",()=>{if(!root.hidden)lastY=window.scrollY},{passive:true});
+window.addEventListener("hashchange",()=>{const y=lastY;if(location.hash=="#cours"&&y)setTimeout(()=>window.scrollTo(0,y),60)});
+}
+</script></div>
 
 <div id="modalRoot"></div>
 <div id="termRoot"></div>
@@ -2260,6 +2757,9 @@ molecules:[["Pourquoi les atomes s'attachent","Un atome veut une couche extérie
  ["Fil rouge","Une fois ta molécule finie, touche « Fil rouge » sous son nom : l'appli calcule sa forme en 3D, puis te montre quel cristal elle peut fabriquer.","#a2-mols"],
  ["Les métaux donnent","Les métaux (sodium, potassium, magnésium, calcium) ne partagent pas : ils donnent leurs électrons. C'est comme ça qu'on fait le sel de table.",null,"ionique"],
  ["Le catalogue","Toutes les molécules à découvrir. Touche une case éteinte pour avoir un indice.","#a2-cat"]],
+cours:[["Le cours","Treize chapitres, à lire dans l'ordre : chacun s'appuie sur le précédent. Le sommaire te permet de sauter d'un chapitre à l'autre et de cocher ceux que tu as compris.",null,"atome"],
+ ["Les manipulations","Les cadres « À toi de manipuler » ont des boutons bleus : ils ouvrent l'atelier exactement au bon réglage. Quand tu as fini, reviens avec le bouton « Cours » en haut : tu retrouves ta place.",null],
+ ["Je vérifie","À la fin de chaque chapitre, des petites questions. Essaie de répondre dans ta tête, puis touche la question pour voir la réponse.",null]],
 jeux:[["Place aux jeux !","Trois jeux pour s'amuser avec la chimie : l'alchimiste (transformer les noyaux des atomes), le petit chimiste (un laboratoire avec des fioles) et « Qui suis-je ? » (deviner des éléments).",null,"noyau"],
  ["L'alchimiste","Tu changes les noyaux : ajouter ou arracher des protons et des neutrons, coller des noyaux (fusion) ou attendre la radioactivité. La carte montre tous les noyaux possibles : les cases blanches sont stables, les bleues radioactives. L'étoile jaune est ton but.",null,"radio"],
  ["Le petit chimiste","Touche un flacon pour verser une dose dans le bécher. Puis mélange, souffle avec la paille ou laisse évaporer. Chaque expérience réussie s'inscrit dans ton cahier de découvertes, avec l'explication.",null,"acide"],
@@ -2279,7 +2779,8 @@ function tour(name,i=0){const st=T[name];if(!st)return;const[t,txt,sel,ill]=st[i
   $("mx").onclick=()=>{closeModal();store.set("tuto-"+name,"1")}}
 
 // ---------- routing ----------
-const VIEWS={atomes:"a1",molecules:"a2",formes:"a3",jeux:"a4"};
+const VIEWS={atomes:"a1",molecules:"a2",formes:"a3",jeux:"a4",cours:"a5"};
+window.chemGo=d=>{const v=d.v;if(location.hash.slice(1)!=v)location.hash=v;setTimeout(()=>window.dispatchEvent(new CustomEvent("chem-goto",{detail:d})),160)};
 let route="";
 function go(){const h=location.hash.slice(1);route=VIEWS[h]?h:"";closeModal();
   $("home").hidden=!!route;Object.entries(VIEWS).forEach(([k,id])=>$(id).hidden=k!=route);
@@ -2292,7 +2793,7 @@ window.addEventListener("hashchange",go);
 $("goHome").onclick=()=>{if(location.hash)location.hash="";else go()};
 $("bHelp").onclick=()=>tour(route||"home");$("bTour").onclick=()=>tour("home");
 $("bGloss").onclick=openGloss;$("bGloss2").onclick=openGloss;
-["home","a1","a2","a3","a4"].forEach(id=>watch($(id)));
+["home","a1","a2","a3","a4","a5"].forEach(id=>watch($(id)));
 go();
 }
 </script>
